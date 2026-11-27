@@ -246,6 +246,8 @@
 
   // ── Сброс ──
   let timers = [], seenProgramme = false;
+  // Кнопка «Начать» слушает нажатие сразу, даже пока грузятся картинки
+  const startPressed = new Promise(res => $('startBtn').addEventListener('click', res, { once: true }));
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   function reset() {
     run++; timers.forEach(clearTimeout); timers = [];
@@ -270,7 +272,7 @@
       const prog = $('programme');
       if (!seenProgramme) {
         candle.classList.add('off'); prog.hidden = false;
-        await new Promise(res => $('startBtn').addEventListener('click', res, { once: true }));
+        await startPressed;
         if (!alive(t)) return;
         seenProgramme = true; audio();
         prog.classList.add('gone'); setTimeout(() => { prog.hidden = true; }, 500);
