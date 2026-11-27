@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>13 декабря. Марш — адвент «Щелкунчик»</title>
+<meta name="description" content="Сказочный адвент: 12 окон с 13 по 24 декабря. Каждый день новое действие и подарок.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&family=Playfair+Display:wght@500;600&family=Unbounded:wght@500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/room.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
+<div class="page">
+  <header class="top">
+    <span class="brand">Адвент «Щелкунчик»</span>
+    <span class="top-right">
+      <span class="day-count">Окно 1 из 12</span>
+      <button class="sound" id="sound" type="button" aria-pressed="true">Звук вкл.</button>
+    </span>
+  </header>
+
+  <main class="layout">
+    <section class="intro">
+      <h1>13 декабря. Марш</h1>
+      <p class="lead">В&nbsp;театре погас свет. Найди свечой кисть занавеса, и&nbsp;начнётся представление. В&nbsp;конце коза откроет подарок и&nbsp;подарит первое слово секретной фразы.</p>
+    </section>
+
+    <section class="stage-wrap" aria-label="Сцена">
+      <div class="stage" id="stage">
+        <div class="scene" id="scene">
+          <img class="backdrop" src="assets/room.webp" alt="Гостиная с ёлкой и камином" draggable="false">
+          <div class="light" id="light"></div>
+          <div class="spot" id="spot"></div>
+        </div>
+
+        <!-- Актёры стоят на сцене перед декорацией -->
+          <div class="gift" id="gift" hidden>
+            <img id="giftImg" src="assets/gift_closed.webp" alt="Подарочная коробка" draggable="false">
+            <div class="glow" id="glow"></div>
+            <span class="glint" aria-hidden="true"></span>
+          </div>
+
+          <div class="goat" id="goat" aria-hidden="true">
+            <div class="shadow" id="shadow"></div>
+            <div class="flip" id="flip">
+              <div class="rig" id="rig">
+                <div class="part" id="legB"><img src="assets/goat_legB.webp" alt=""></div>
+                <div class="part" id="legD"><img src="assets/goat_legD.webp" alt=""></div>
+                <div class="part" id="legA"><img src="assets/goat_legA.webp" alt=""></div>
+                <div class="part" id="legC"><img src="assets/goat_legC.webp" alt=""></div>
+                <div class="part" id="body"><img src="assets/goat_body.webp" alt=""></div>
+                <div class="part" id="tail"><img src="assets/goat_tail.webp" alt=""></div>
+                <div class="part" id="head"><img src="assets/goat_head.webp" alt=""></div>
+                <div class="part" id="collar"><img src="assets/goat_collar.webp" alt=""></div>
+              </div>
+              <img class="pose pose-bow" id="bowImg" src="assets/goat_bow.webp" alt="">
+              <img class="pose pose-reach" id="reachImg" src="assets/goat_reachpose.webp" alt="">
+            </div>
+          </div>
+
+        <div class="curtain left" id="curtL"></div>
+        <div class="curtain right" id="curtR"></div>
+        <div class="frame" aria-hidden="true"></div>
+        <div class="frame-front" aria-hidden="true"></div>
+
+        <button class="cord" id="cord" type="button" aria-label="Потянуть за кисть и открыть занавес">
+          <svg viewBox="0 0 40 200" aria-hidden="true">
+            <path id="cordLine" d="M20 0 L20 120" stroke="#C9A45C" stroke-width="3" fill="none"/>
+            <g id="tassel" transform="translate(0 120)">
+              <circle cx="20" cy="6" r="7" fill="#D9B870"/>
+              <path d="M10 12 Q20 6 30 12 L33 52 Q20 58 7 52 Z" fill="#C9A45C"/>
+              <path d="M12 20 L11 50 M17 20 L16 53 M23 20 L24 53 M28 20 L29 50" stroke="#8E6B2C" stroke-width="1.4"/>
+            </g>
+          </svg>
+        </button>
+
+        <button class="hotspot" id="giftHit" type="button" aria-label="Коснуться коробки" hidden></button>
+
+        <div class="dark" id="dark" aria-hidden="true"></div>
+        <div class="candle" id="candle" aria-hidden="true">
+          <svg viewBox="0 0 60 120" width="60" height="120">
+            <defs>
+              <linearGradient id="wax" x1="0" x2="1">
+                <stop offset="0" stop-color="#E9DCC3"/><stop offset=".45" stop-color="#FBF3E2"/><stop offset="1" stop-color="#CDBB9A"/>
+              </linearGradient>
+              <linearGradient id="brass" x1="0" x2="1">
+                <stop offset="0" stop-color="#8E6B2C"/><stop offset=".5" stop-color="#E2C27A"/><stop offset="1" stop-color="#7A5A22"/>
+              </linearGradient>
+              <radialGradient id="flameG" cx=".5" cy=".72" r=".6">
+                <stop offset="0" stop-color="#FFF8E1"/><stop offset=".35" stop-color="#FFE2A0"/><stop offset=".7" stop-color="#FFB24A"/><stop offset="1" stop-color="#FF8A2A" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <!-- огонёк: его кончик там, где палец или курсор -->
+            <g class="flame"><path d="M30 6 C36 18 40 24 38 32 C36 38 24 38 22 32 C20 24 25 18 30 6 Z" fill="url(#flameG)"/>
+              <ellipse cx="30" cy="31" rx="3" ry="5" fill="#7FB3FF" opacity=".35"/></g>
+            <line x1="30" y1="34" x2="30" y2="40" stroke="#2A1A10" stroke-width="1.6" stroke-linecap="round"/>
+            <!-- свеча с подтёком -->
+            <path d="M22 40 Q30 37 38 40 L38 92 L22 92 Z" fill="url(#wax)"/>
+            <path d="M33 40 Q35 46 34 52 Q33.5 56 35 58 Q36.5 56 36 50 L36 41 Z" fill="#FBF3E2" opacity=".9"/>
+            <!-- латунный подсвечник -->
+            <rect x="19" y="90" width="22" height="6" rx="2" fill="url(#brass)"/>
+            <ellipse cx="30" cy="99" rx="20" ry="5" fill="url(#brass)"/>
+            <path d="M48 98 Q57 98 56 90 Q55 85 50 87" stroke="url(#brass)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <p class="hint" id="hint" role="status">Проведи свечой по сцене</p>
+        <button class="show-me" id="showMe" type="button" hidden>Показать кисть</button>
+      </div>
+    </section>
+
+    <section class="reward" id="reward" aria-live="polite" hidden>
+      <div class="card word-card">
+        <div class="card-text">
+          <h2>Твоя секретная фраза</h2>
+          <ol class="phrase" id="phrase" aria-label="Секретная фраза"></ol>
+          <p class="note" id="phraseNote">Слова сохраняются в&nbsp;этом браузере. Пропустил день&nbsp;— окно можно открыть позже.</p>
+          <div class="word-actions">
+            <button class="text-btn" id="copyWords" type="button">Скопировать мои слова</button>
+            <button class="text-btn" id="reopenGift" type="button">Как забрать подарок</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="next">
+        <p><span class="muted">Завтра, 14&nbsp;декабря:</span> «Ёлка растёт» с&nbsp;Дроссельмейером</p>
+        <button class="btn" id="replay" type="button">Посмотреть ещё раз</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Попап подарка. Данные окна — в app.js (DAY), чтобы для партнёров менять только их -->
+  <div class="modal" id="giftModal" hidden>
+    <div class="modal-back" data-close></div>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+      <button class="modal-x" type="button" aria-label="Закрыть" data-close>×</button>
+      <img class="modal-art" id="giftArt" src="assets/wallpaper_thumb.jpg" alt="">
+      <div class="modal-body">
+        <h2 id="giftTitle">Открытка с&nbsp;козой</h2>
+        <p class="modal-lead" id="giftLead">Новогодние обои на&nbsp;телефон.</p>
+
+        <div class="from">
+          <span class="from-ava" id="fromAva" aria-hidden="true">АК</span>
+          <div>
+            <p class="from-name">Подарок от&nbsp;<span id="fromName">Алины Кругликовой</span></p>
+            <p class="from-role" id="fromRole">веб-дизайнер, Мурманск</p>
+            <a class="from-link" id="fromLink" href="https://vk.ru/diz_alinak" target="_blank" rel="noopener">Сообщество в&nbsp;ВК</a>
+          </div>
+        </div>
+
+        <h3>Как забрать</h3>
+        <ol class="steps" id="giftSteps"></ol>
+        <div class="modal-actions">
+          <a class="btn" id="giftCta" href="assets/wallpaper_demo.jpg" download="Обои — коза у ёлки.jpg">Скачать открытку</a>
+        </div>
+
+        <div class="day-word">
+          <p class="dw-label">Слово дня</p>
+          <p class="dw-word" id="dwWord">Чудо</p>
+          <ol class="phrase phrase-sm" id="phraseModal" aria-label="Секретная фраза"></ol>
+          <p class="dw-count" id="dwCount"></p>
+        </div>
+
+        <h3>Розыгрыш</h3>
+        <p class="raffle">Собери фразу из&nbsp;слов всех окон и&nbsp;24&nbsp;декабря напиши её в&nbsp;комментариях под постом адвента в&nbsp;сообществе ВК. Среди тех, кто соберёт фразу, разыграем подарки участниц.</p>
+
+        <div class="modal-actions">
+          <button class="text-btn" type="button" data-close>Закрыть</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>Демо первого окна. Адвент Алины Кругликовой, <span class="nowrap">13–24 декабря</span></span>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
