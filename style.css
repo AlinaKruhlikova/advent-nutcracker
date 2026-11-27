@@ -195,6 +195,11 @@ body.v-B .stage { border: 1px solid var(--line); border-radius: 24px; }
 .dw-word { font: 600 32px/1.2 var(--font-head); color: var(--accent); }
 .dw-count { margin-top: var(--s2) !important; color: var(--muted); font-size: 13px; }
 .raffle { margin: 0; color: var(--muted); }
+.how { margin: var(--s2) 0 0; color: var(--muted); }
+.prize { display: flex; gap: var(--s3); align-items: flex-start; margin: var(--s3) 0 0; padding: var(--s3); border-radius: 12px; border: 1px solid var(--line); color: var(--muted); }
+.prize svg { flex: none; color: var(--accent); }
+.prize b { color: var(--text); font-weight: 600; }
+.modal-lead { margin-bottom: var(--s3) !important; }
 .phrase li.on { font-weight: 600; background: var(--accent); border-color: var(--accent); color: #1A1210; }
 
 /* Программка на сцене — правила до начала игры */
@@ -204,9 +209,11 @@ body.v-B .stage { border: 1px solid var(--line); border-radius: 24px; }
   backdrop-filter: blur(6px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
 .programme.gone { opacity: 0; transform: translate(-50%, -46%); }
 .programme h2 { margin: 0 0 var(--s3); font: 600 clamp(22px, 3vw, 26px)/1.15 var(--font-head); }
-.programme ol { margin: 0 0 var(--s4); padding-left: 1.2em; color: var(--muted); }
-.programme li + li { margin-top: var(--s2); }
-.programme b { color: var(--text); font-weight: 600; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin: 0 0 var(--s4); padding: 0; list-style: none; }
+.tiles li { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s3) var(--s2); border-radius: 12px; background: rgba(201, 164, 92, .08); border: 1px solid var(--line); text-align: center; }
+.tiles b { font: 600 32px/1 var(--font-head); color: var(--accent); }
+.tiles span { font-weight: 600; }
+.tiles small { color: var(--muted); font-size: 13px; line-height: 1.35; }
 .programme .btn { width: 100%; }
 @media (max-width: 560px) { .programme { padding: var(--s3); } }
 

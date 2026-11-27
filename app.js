@@ -356,15 +356,14 @@
   const DAY = {
     date: 13, word: 'Чудо',
     gift: {
-      title: 'Подарок дня: открытка с козой', lead: 'Новогодние обои на телефон: коза у ёлки.',
+      title: 'Подарок дня: открытка с козой', lead: 'Новогодние обои на телефон.', how: 'и поставь на заставку телефона',
       art: 'assets/wallpaper_thumb.jpg', artAlt: 'Обои: коза у ёлки',
-      steps: ['Нажми «Скачать открытку».', 'Открой картинку на телефоне и поставь её на заставку.'],
       cta: { text: 'Скачать открытку', href: 'assets/wallpaper_demo.jpg', download: 'Обои — коза у ёлки.jpg' },
     },
-    from: { name: 'Алины Кругликовой', initials: 'АК', role: 'Веб-дизайнер из Мурманска: делаю сайты и оформление ВК для мастеров и малого бизнеса.', link: 'https://vk.ru/club226666043', linkText: 'Посмотреть мои работы' },
+    from: { name: 'Алины Кругликовой', initials: 'АК', role: 'Делаю сайты и оформление ВК', link: 'https://vk.ru/club226666043', linkText: 'Посмотреть мои работы' },
   };
   // Пример окна партнёра (заполнить, когда участницы согласятся):
-  // gift: { title: 'Скидка 15 % на ламинирование', steps: ['Подпишись на сообщество мастера в ВК.', 'Напиши в сообщения слово дня «Чудо».', 'Скидка действует до 31 января.'], cta: { text: 'Перейти к мастеру', href: 'https://vk.ru/...' } }
+  // gift: { title: 'Подарок дня: скидка 15 % на ламинирование', lead: 'До 31 января.', how: 'напиши мастеру в ВК слово дня', cta: { text: 'Написать мастеру', href: 'https://vk.ru/...' } }
 
   // ── Попап подарка ──
   const modal = $('giftModal');
@@ -375,7 +374,7 @@
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
     $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
-    $('giftSteps').innerHTML = ''; g.steps.forEach(sx => { const li = document.createElement('li'); li.textContent = sx; $('giftSteps').appendChild(li); });
+    $('giftHow').textContent = g.how || '';
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
     if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
     else { c.removeAttribute('download'); c.target = '_blank'; c.rel = 'noopener'; }
@@ -422,7 +421,7 @@
     const n = phraseItems($('phrase'));
     phraseItems($('phraseModal'));
     $('dwWord').textContent = DAY.word;
-    $('dwCount').textContent = `Открыто ${n} из ${TOTAL} слов. Следующее слово откроется завтра, 14 декабря.`;
+    $('dwCount').textContent = `Собрано ${n} из ${TOTAL}. Следующее слово — завтра`;
     $('phraseCount').textContent = `· ${n} из ${TOTAL}`;
   }
   $('copyWords').addEventListener('click', async () => {
