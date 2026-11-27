@@ -245,7 +245,7 @@
   }
 
   // ── Сброс ──
-  let timers = [];
+  let timers = [], seenProgramme = false;
   const later = (ms, fn) => timers.push(setTimeout(fn, ms));
   function reset() {
     run++; timers.forEach(clearTimeout); timers = [];
@@ -266,6 +266,17 @@
     reset(); const t = run;
     try {
       // 1. Поиск в темноте
+      // 0. Программка: сначала правила, потом игра (только при первом показе)
+      const prog = $('programme');
+      if (!seenProgramme) {
+        candle.classList.add('off'); prog.hidden = false;
+        await new Promise(res => $('startBtn').addEventListener('click', res, { once: true }));
+        if (!alive(t)) return;
+        seenProgramme = true; audio();
+        prog.classList.add('gone'); setTimeout(() => { prog.hidden = true; }, 500);
+        candle.classList.remove('off');
+      } else prog.hidden = true;
+
       searching = true; stage.style.touchAction = 'none'; stage.classList.add('searching');
       moveCandle(W * 0.35, H * 0.62);
       showHint('Проведи свечой по сцене', W * 0.5, H * 0.42);
@@ -343,12 +354,12 @@
   const DAY = {
     date: 13, word: 'Чудо',
     gift: {
-      title: 'Открытка с козой', lead: 'Новогодние обои на телефон: коза у ёлки.',
+      title: 'Подарок дня: открытка с козой', lead: 'Новогодние обои на телефон: коза у ёлки.',
       art: 'assets/wallpaper_thumb.jpg', artAlt: 'Обои: коза у ёлки',
       steps: ['Нажми «Скачать открытку».', 'Открой картинку на телефоне и поставь её на заставку.'],
       cta: { text: 'Скачать открытку', href: 'assets/wallpaper_demo.jpg', download: 'Обои — коза у ёлки.jpg' },
     },
-    from: { name: 'Алины Кругликовой', initials: 'АК', role: 'веб-дизайнер, Мурманск', link: 'https://vk.ru/diz_alinak', linkText: 'Сообщество в ВК' },
+    from: { name: 'Алины Кругликовой', initials: 'АК', role: 'Веб-дизайнер из Мурманска: делаю сайты и оформление ВК для мастеров и малого бизнеса.', link: 'https://vk.ru/club226666043', linkText: 'Посмотреть мои работы' },
   };
   // Пример окна партнёра (заполнить, когда участницы согласятся):
   // gift: { title: 'Скидка 15 % на ламинирование', steps: ['Подпишись на сообщество мастера в ВК.', 'Напиши в сообщения слово дня «Чудо».', 'Скидка действует до 31 января.'], cta: { text: 'Перейти к мастеру', href: 'https://vk.ru/...' } }
@@ -361,7 +372,7 @@
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
     $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
-    $('fromLink').href = f.link; $('fromLink').textContent = f.linkText;
+    $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('giftSteps').innerHTML = ''; g.steps.forEach(sx => { const li = document.createElement('li'); li.textContent = sx; $('giftSteps').appendChild(li); });
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
     if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
@@ -391,23 +402,26 @@
     { w: 'вечер', d: 18 }, { w: 'зажигает', d: 19 }, { w: 'свет', d: 20 }, { w: 'и' }, { w: 'ждёт', d: 21 }, { w: 'сказку', d: 22 },
   ];
   const TOTAL = PHRASE.filter(p => p.d).length;
-  function phraseItems(list) {
-    const w = loadWords(); list.innerHTML = ''; let n = 0;
-    PHRASE.forEach(p => {
-      const li = document.createElement('li');
-      if (!p.d) { li.textContent = p.w; li.className = 'free'; }
-      else if (w[p.d]) { li.textContent = w[p.d]; li.className = 'on'; n++; }
-      else { li.textContent = p.d; li.title = `Слово откроется ${p.d} декабря`; }
-      list.appendChild(li);
+  // Фраза — предложение с пропусками: открытые слова видны, на месте закрытых — черта и дата под ней
+  function phraseItems(el) {
+    const w = loadWords(); el.innerHTML = ''; let n = 0;
+    PHRASE.forEach((p, i) => {
+      const s = document.createElement('span');
+      if (!p.d) { s.textContent = p.w; s.className = 'pw free'; }
+      else if (w[p.d]) { s.textContent = w[p.d]; s.className = 'pw on'; n++; }
+      else { s.className = 'pw blank'; s.title = `Слово откроется ${p.d} декабря`; }
+      el.appendChild(s);
+      if (i < PHRASE.length - 1) el.appendChild(document.createTextNode(' '));
     });
-    list.setAttribute('aria-label', `Собрано слов: ${n} из ${TOTAL}`);
+    el.setAttribute('aria-label', `Секретная фраза: открыто ${n} слов из ${TOTAL}`);
     return n;
   }
   function renderPhrase() {
     const n = phraseItems($('phrase'));
     phraseItems($('phraseModal'));
     $('dwWord').textContent = DAY.word;
-    $('dwCount').textContent = `Собрано ${n} из ${TOTAL}. Короткие «к» и «и» уже стоят на своих местах.`;
+    $('dwCount').textContent = `Открыто ${n} из ${TOTAL} слов. Следующее слово откроется завтра, 14 декабря.`;
+    $('phraseCount').textContent = `· ${n} из ${TOTAL}`;
   }
   $('copyWords').addEventListener('click', async () => {
     const w = loadWords(), text = PHRASE.map(p => !p.d ? p.w : (w[p.d] || '…')).join(' ');
