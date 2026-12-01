@@ -1,0 +1,450 @@
+// Адвент «Щелкунчик» — окно 13 декабря «Марш».
+// Логика как в «Анастасии»: сначала маленький поиск, потом действие.
+// 1) В темноте свечой найти кисть → потянуть → занавес.
+// 2) Коза-перекладка выходит шагом, смотрит на зрителя, кланяется (готовый рисунок поклона с перетеканием).
+// 3) Второй поиск: подарок под ёлкой → коснуться → коробка плывёт к козе → коза встаёт и тянет копытце (готовый рисунок) → подарок → прыжок радости.
+(() => {
+  'use strict';
+
+  // ── Вариант оформления ──
+  const variant = 'D';                                       // публикация: только вариант Г
+  document.body.classList.add('v-' + variant);
+  document.querySelectorAll('img').forEach(i => i.setAttribute('data-pin-nopin', 'true'));
+  document.querySelectorAll('.variants a').forEach(a => { if (a.getAttribute('href') === '?v=' + variant) a.setAttribute('aria-current', 'true'); });
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), goat = $('goat'), flip = $('flip'), rig = $('rig');
+  const head = $('head'), tail = $('tail'), collar = $('collar'), shadow = $('shadow'), bowImg = $('bowImg'), reachImg = $('reachImg');
+  const legs = { A: $('legA'), B: $('legB'), C: $('legC'), D: $('legD') };
+  const gift = $('gift'), giftImg = $('giftImg'), giftHit = $('giftHit'), spot = $('spot');
+  const cord = $('cord'), cordLine = $('cordLine'), tassel = $('tassel');
+  const dark = $('dark'), candle = $('candle'), showMe = $('showMe');
+  const hint = $('hint'), reward = $('reward'), replayBtn = $('replay'), soundBtn = $('sound');
+  ['ajar', 'open'].forEach(k => { const i = new Image(); i.src = `assets/gift_${k}.webp`; });
+
+  // ── Геометрия ──
+  let W = 0, H = 0, goatH = 0, goatW = 0, floorY = 0, giftW = 0, giftH = 0;
+  const portrait = () => H > W;
+  function measure() {
+    const r = stage.getBoundingClientRect();
+    W = r.width; H = r.height;
+    const Hs = Math.min(H, W * 4 / 3);                     // на высоком экране (вариант В) считаем от ширины
+    goatH = Hs * (portrait() ? 0.34 : 0.41);
+    goatW = goatH * 853 / 960;
+    goat.style.height = goatH + 'px'; goat.style.width = goatW + 'px';
+    floorY = H * 0.085;
+    if (variant === 'A') {
+      // Рамка театра 1150 × 766 лежит «cover»: считаем, где на экране проём и паркет
+      const sc = Math.max(W / 1150, H / 766), ox = (W - 1150 * sc) / 2, oy = (H - 766 * sc) / 2;
+      const px = f => ox + f * 1150 * sc, py = f => oy + f * 766 * sc;
+      const bd = stage.querySelector('.backdrop');
+      bd.style.left = px(0.16) + 'px'; bd.style.width = (px(0.84) - px(0.16)) + 'px';
+      bd.style.top = py(0.19) + 'px'; bd.style.height = (py(0.83) - py(0.19)) + 'px';
+      bd.style.objectPosition = portrait() ? '12% 50%' : '42% 50%';  // на телефоне видна ёлка
+      floorY = H - py(0.865);                                // копыта — на середине паркета
+    }
+    giftH = Hs * (portrait() ? 0.15 : 0.18);
+    giftW = giftH * (332 / 311);
+    gift.style.width = giftW + 'px'; gift.style.height = giftH + 'px';
+    placeGift();
+  }
+  // Где стоят герои (доля ширины сцены, центр)
+  const X = {
+    start: () => variant === 'A' ? (portrait() ? -0.25 : 0.1) : -0.12,   // в А — из-за кулисы
+    goat: () => portrait() ? 0.5 : 0.44,
+    tree: () => variant === 'A' ? (portrait() ? 0.17 : 0.33) : (portrait() ? 0.14 : 0.19),
+  };
+
+  // ── Состояние козы: только плавные числа, кадр рисуется из них ──
+  const s = { x: -0.3, y: 0, tilt: 0, head: 0, wag: 0, squash: 0, face: 1, gait: 0, phase: 0, bow: 0, reach: 0, alpha: 0 };
+  const t0 = performance.now();
+  function frame(now) {
+    const t = (now - t0) / 1000, g = s.gait, ph = s.phase;
+    const breath = reduce ? 0 : Math.sin(t * 1.8) * 0.012 * (1 - g);
+    const bob = Math.abs(Math.cos(ph)) * goatH * 0.02 * g;
+    const idleHead = reduce ? 0 : (Math.sin(t * 0.7) * 2 + Math.sin(t * 1.9) * 0.6) * (1 - g) + Math.sin(ph * 2) * 2.2 * g;
+    const wag = reduce ? 0 : Math.sin(t * 9) * (4 + s.wag * 14) + Math.sin(t * 1.3) * 3;
+    goat.style.opacity = s.alpha;
+    goat.style.transform = `translate(${s.x * W - goatW / 2}px, ${-(floorY + s.y + bob)}px)`;
+    flip.style.transform = `scaleX(${s.face})`;
+    const pose = Math.max(s.bow, s.reach);
+    rig.style.opacity = 1 - pose;
+    rig.style.transform = `rotate(${s.tilt + Math.sin(ph) * 1.2 * g}deg) scale(${1 + s.squash * .04}, ${1 + breath - s.squash * .05})`;
+    bowImg.style.opacity = s.bow; bowImg.style.transform = `scale(${0.97 + 0.03 * s.bow}, ${1 + breath})`;
+    reachImg.style.opacity = s.reach; reachImg.style.transform = `scale(${0.97 + 0.03 * s.reach}, ${1 + breath})`;
+    head.style.transform = `rotate(${s.head + idleHead}deg)`;
+    collar.style.transform = `rotate(${(s.head + idleHead) * 0.15}deg)`;
+    tail.style.transform = `rotate(${wag}deg)`;
+    const amp = 17 * g, sw = Math.sin(ph);                  // диагональная походка
+    legs.A.style.transform = `rotate(${sw * amp}deg)`;
+    legs.D.style.transform = `rotate(${sw * amp * 0.9}deg)`;
+    legs.B.style.transform = `rotate(${-sw * amp}deg)`;
+    legs.C.style.transform = `rotate(${-sw * amp * 0.9}deg)`;
+    const air = Math.min(s.y, goatH * 0.3);
+    shadow.style.transform = `scale(${1 - air / (goatH * 0.6)})`;
+    shadow.style.opacity = (1 - air / (goatH * 0.45)) * (1 - pose * 0.3);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ── Время ──
+  let run = 0;
+  const alive = t => t === run;
+  const wait = (ms, t) => new Promise((res, rej) => setTimeout(() => alive(t) ? res() : rej('stop'), reduce ? Math.min(ms, 300) : ms));
+  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const easeOut = x => 1 - Math.pow(1 - x, 3);
+  function tween(dur, fn, t, e = ease) {
+    if (reduce) dur = Math.min(dur, 300);
+    return new Promise((res, rej) => {
+      const start = performance.now();
+      (function step(now) {
+        if (!alive(t)) return rej('stop');
+        const p = Math.min(1, (now - start) / dur); fn(e(p));
+        p < 1 ? requestAnimationFrame(step) : res();
+      })(start);
+    });
+  }
+  function to(props, dur, t, e = ease) {
+    const from = {}; for (const k in props) from[k] = s[k];
+    return tween(dur, p => { for (const k in props) s[k] = from[k] + (props[k] - from[k]) * p; }, t, e);
+  }
+
+  // Шаг: фаза ног привязана к пройденному пути — копыта не «буксуют»
+  const smoothWalk = p => { const a = .18; if (p < a) return (p * p) / (2 * a * (1 - a)); if (p > 1 - a) return 1 - ((1 - p) * (1 - p)) / (2 * a * (1 - a)); return (p - a / 2) / (1 - a); };
+  async function walkTo(x1, dur, t, fadeIn = false) {
+    const x0 = s.x, dir = Math.sign(x1 - x0) || 1;
+    if (s.face !== dir) await to({ face: dir }, 520, t);
+    const stride = goatW * 0.33 / W;                         // путь за полшага
+    await to({ gait: 1 }, 240, t, easeOut);
+    let last = s.x;
+    await tween(dur, p => {
+      const pos = x0 + (x1 - x0) * smoothWalk(p);
+      s.phase += Math.abs(pos - last) / stride * Math.PI; last = pos; s.x = pos;
+      if (fadeIn) s.alpha = Math.min(1, p * 4);
+    }, t, x => x);
+    await to({ phase: Math.round(s.phase / Math.PI) * Math.PI, gait: 0 }, 380, t, easeOut);
+  }
+
+  // ── Коробка ──
+  let giftX = 0, giftLift = 0;
+  function placeGift() {
+    gift.style.transform = `translate(${giftX - giftW / 2}px, ${-floorY - giftLift}px)`;
+    giftHit.style.left = (giftX - giftW * 0.7) + 'px';
+    giftHit.style.width = giftW * 1.4 + 'px';
+    giftHit.style.top = (H - floorY - giftLift - giftH * 1.2) + 'px';
+    giftHit.style.height = giftH * 1.4 + 'px';
+  }
+
+  // ── Подсказка ──
+  function showHint(text, xPx, yPx) {
+    hint.textContent = text;
+    const half = hint.offsetWidth / 2 + 12;                 // подсказка целиком внутри сцены
+    hint.style.left = Math.max(half, Math.min(W - half, xPx)) + 'px';
+    hint.style.top = Math.max(48, yPx) + 'px';
+    hint.classList.remove('off');
+  }
+  const hideHint = () => hint.classList.add('off');
+
+  // ── Звук (синтез в браузере, без чужих записей) ──
+  let ac = null, muted = false;
+  function audio() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+  function tone(freq, dur, vol, type = 'sine', when = 0) {
+    if (muted) return; const a = audio(); const t = a.currentTime + when;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  const bell = (f, when = 0, vol = 0.06) => { tone(f, 1.6, vol, 'sine', when); tone(f * 2.01, 0.7, vol * .3, 'sine', when); tone(f * 3, .35, vol * .12, 'triangle', when); };
+  function swoosh() {
+    if (muted) return; const a = audio(); const t = a.currentTime;
+    const len = a.sampleRate * 1.8, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(); src.buffer = buf;
+    const f = a.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = .7;
+    f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(1400, t + 1.4);
+    const g = a.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.08, t + .5); g.gain.exponentialRampToValueAtTime(.0001, t + 1.8);
+    src.connect(f).connect(g).connect(a.destination); src.start(t);
+  }
+  soundBtn.addEventListener('click', () => {
+    muted = !muted; soundBtn.setAttribute('aria-pressed', String(!muted));
+    soundBtn.textContent = muted ? 'Звук выкл.' : 'Звук вкл.';
+  });
+
+  // ── Свеча ──
+  let searching = false, candleX = 0, candleY = 0, found = false;
+  function tasselPoint() {
+    const r = cord.getBoundingClientRect(), st = stage.getBoundingClientRect();
+    return { x: r.left - st.left + r.width / 2, y: r.top - st.top + r.height * 0.72, h: r.height };
+  }
+  function moveCandle(x, y) {
+    candleX = x; candleY = y;
+    dark.style.setProperty('--cx', x + 'px'); dark.style.setProperty('--cy', y + 'px');
+    candle.style.transform = `translate(${x}px, ${y}px)`;
+    if (searching && !found) {
+      const p = tasselPoint();
+      if (Math.hypot(p.x - x, p.y - y) < Math.max(70, W * 0.12)) {
+        found = true; showMe.hidden = true;
+        showHint('Потяни за кисть', p.x, p.y + p.h * 0.28 + 8);
+        tone(1318.5, .5, .04);
+      }
+    }
+  }
+  const candleFromEvent = e => { if (!searching) return; const st = stage.getBoundingClientRect(); moveCandle(e.clientX - st.left, e.clientY - st.top); };
+  stage.addEventListener('pointermove', candleFromEvent);
+  stage.addEventListener('pointerdown', candleFromEvent);
+  showMe.addEventListener('click', () => {
+    const p = tasselPoint(), x0 = candleX, y0 = candleY;
+    tween(900, k => moveCandle(x0 + (p.x - x0) * k, y0 + (p.y - y0) * k), run).catch(() => {});
+  });
+
+  // ── Шнур: потянуть или нажать ──
+  let openResolve = null, pullY = 0, dragging = false, startY = 0, moved = false;
+  function drawCord(dyPx) {
+    const k = 200 / cord.getBoundingClientRect().height, d = 120 + dyPx * k;
+    cordLine.setAttribute('d', `M20 0 L20 ${d}`);
+    tassel.setAttribute('transform', `translate(0 ${d})`);
+  }
+  const fireOpen = () => { if (openResolve) { const r = openResolve; openResolve = null; r(); } };
+  cord.addEventListener('pointerdown', e => {
+    if (!openResolve) return;
+    dragging = true; moved = false; startY = e.clientY; cord.setPointerCapture(e.pointerId); cord.classList.add('pulling'); audio();
+  });
+  cord.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    pullY = Math.max(0, Math.min(H * 0.18, e.clientY - startY));
+    if (pullY > 4) moved = true;
+    drawCord(pullY);
+  });
+  const release = () => {
+    if (!dragging) return; dragging = false;
+    const enough = pullY > H * 0.06 || !moved, from = pullY;
+    tween(420, p => drawCord(from * (1 - p)), run, easeOut).catch(() => {});
+    pullY = 0;
+    if (enough) fireOpen(); else cord.classList.remove('pulling');
+  };
+  cord.addEventListener('pointerup', release);
+  cord.addEventListener('pointercancel', release);
+  cord.addEventListener('click', e => { if (e.detail === 0) fireOpen(); });   // клавиатура
+
+  let giftResolve = null;
+  giftHit.addEventListener('click', () => { if (giftResolve) { const r = giftResolve; giftResolve = null; r(); } });
+
+  // ── Искры от копытца к коробке ──
+  function sparks(x0, y0, x1, y1) {
+    for (let i = 0; i < 14; i++) {
+      const sp = document.createElement('span'); sp.className = 'spark'; stage.appendChild(sp);
+      const dx = (Math.random() - .5) * 36, dy = (Math.random() - .5) * 36, mx = (x0 + x1) / 2 + dx, my = Math.min(y0, y1) - 30 + dy;
+      sp.animate([
+        { transform: `translate(${x0}px, ${y0}px) scale(.5)`, opacity: 0 },
+        { transform: `translate(${mx}px, ${my}px) scale(1)`, opacity: 1, offset: .5 },
+        { transform: `translate(${x1 + dx / 2}px, ${y1 + dy / 2}px) scale(.6)`, opacity: 0 }
+      ], { duration: reduce ? 200 : 1100 + Math.random() * 400, delay: i * 45, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }).onfinish = () => sp.remove();
+    }
+  }
+
+  // ── Сброс ──
+  let timers = [], seenProgramme = false;
+  // Кнопка «Начать» слушает нажатие сразу, даже пока грузятся картинки
+  const startPressed = new Promise(res => $('startBtn').addEventListener('click', res, { once: true }));
+  const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+  function reset() {
+    run++; timers.forEach(clearTimeout); timers = [];
+    stage.classList.add('instant'); stage.classList.remove('open', 'lit', 'push');
+    requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('instant')));
+    cord.classList.remove('pulling'); drawCord(0);
+    Object.assign(s, { x: X.start(), y: 0, tilt: 0, head: 0, wag: 0, squash: 0, face: 1, gait: 0, phase: 0, bow: 0, reach: 0, alpha: 0 });
+    spot.classList.remove('on', 'dim');
+    gift.hidden = true; gift.classList.remove('opened', 'hidden-under'); giftImg.src = 'assets/gift_closed.webp';
+    giftHit.hidden = true; reward.hidden = true; showMe.hidden = true;
+    $('giftModal').classList.remove('in'); $('giftModal').hidden = true;
+    dark.classList.remove('off'); candle.classList.remove('off');
+    openResolve = giftResolve = null; found = false;
+  }
+
+  // ── Спектакль ──
+  async function play() {
+    reset(); const t = run;
+    try {
+      // 1. Поиск в темноте
+      // 0. Программка: сначала правила, потом игра (только при первом показе)
+      const prog = $('programme');
+      if (!seenProgramme) {
+        candle.classList.add('off'); prog.hidden = false;
+        await startPressed;
+        if (!alive(t)) return;
+        seenProgramme = true; audio();
+        prog.classList.add('gone'); setTimeout(() => { prog.hidden = true; }, 500);
+        candle.classList.remove('off');
+      } else prog.hidden = true;
+
+      searching = true; stage.style.touchAction = 'none'; stage.classList.add('searching');
+      moveCandle(W * 0.35, H * 0.62);
+      showHint('Проведи свечой по сцене', W * 0.5, H * 0.42);
+      later(8000, () => { if (alive(t) && !found && openResolve) showHint('Кажется, справа что-то блеснуло', W * 0.6, H * 0.42); });
+      later(15000, () => { if (alive(t) && !found && openResolve) showMe.hidden = false; });
+      await new Promise(res => { openResolve = res; });
+      searching = false; stage.style.touchAction = ''; stage.classList.remove('searching'); showMe.hidden = true; hideHint();
+      timers.forEach(clearTimeout); timers = [];
+
+      // 2. Свет, занавес. Подарок уже стоит под ёлкой и поблёскивает
+      swoosh();
+      dark.classList.add('off'); candle.classList.add('off');
+      stage.classList.add('open', 'lit');
+      giftX = X.tree() * W; giftLift = 0; placeGift();
+      gift.hidden = false; gift.classList.add('hidden-under');
+      const r = stage.getBoundingClientRect();
+      if (r.bottom > innerHeight || r.top < 0) stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: variant === 'C' ? 'start' : 'center' });
+      await wait(1300, t);
+
+      // 3. Коза выходит шагом
+      stage.classList.add('push');
+      spot.style.setProperty('--sx', (X.goat() * 100) + '%'); spot.classList.add('on');
+      bell(523.25, 0.1);
+      if (variant === 'A') s.alpha = 1;                     // в А прячется за кулисой, проявляться не нужно
+      await walkTo(X.goat(), 3200, t, variant !== 'A');
+      s.alpha = 1;
+      await wait(250, t);
+
+      // 4. Кланяется
+      await to({ head: 12 }, 500, t);
+      bell(659.25); bell(987.77, 0.25);
+      await to({ bow: 1, head: 16 }, 560, t);
+      await wait(1300, t);
+      await to({ bow: 0, head: 8 }, 560, t);
+      await to({ head: 0 }, 500, t);
+      await wait(500, t);
+
+      // 5. Подарок под ёлкой: коснуться — коза сама к нему идёт
+      await to({ head: -6 }, 600, t);                       // коза оглядывается
+      showHint('Коснись подарка под ёлкой', giftX, H - floorY - giftH * 1.25);
+      await new Promise(res => { giftResolve = res; giftHit.hidden = false; });
+      hideHint(); giftHit.hidden = true;
+      tone(880, .4, .04); s.wag = 1; to({ head: 0 }, 400, t).catch(() => {});
+
+      // 6. Коза идёт к ёлке (разворачивается к подарку), встаёт и тянет копытце — готовый рисунок с перетеканием
+      const x1 = giftX, dir = Math.sign(x1 - s.x * W) || -1;
+      const reachCenter = (x1 - dir * (giftW * 0.1 + goatW * 0.306)) / W;   // копытце над коробкой
+      await walkTo(reachCenter, 1600, t);
+      to({ wag: 0 }, 900, t).catch(() => {});
+      await to({ head: -6 }, 300, t);
+      await to({ reach: 1, head: 0 }, 600, t);
+      await wait(500, t);
+      const hoofX = s.x * W + s.face * goatW * 0.306, hoofY = H - floorY - goatH * 1.235;
+      sparks(hoofX, hoofY, x1, H - floorY - giftH * 0.75);
+      gift.classList.remove('hidden-under');
+      await wait(900, t);
+      giftImg.src = 'assets/gift_ajar.webp'; tone(520, .2, .04, 'triangle');
+      await wait(450, t);
+      giftImg.src = 'assets/gift_open.webp'; gift.classList.add('opened');
+      [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => bell(f, i * .14, .05));
+      await wait(1000, t);
+      // 8. Коза опускается на четыре копыта и остаётся у коробки, радостно виляя хвостом
+      await to({ reach: 0, wag: 1 }, 600, t);
+      await wait(700, t);
+      to({ wag: 0 }, 1500, t).catch(() => {});
+
+      // 9. Попап: что за подарок, от кого, как забрать. Слово дня сохраняется
+      saveWord(); renderPhrase();
+      reward.hidden = false;
+      openGift();
+    } catch (e) { if (e !== 'stop') console.error(e); }
+  }
+
+  // ── Данные окна: для окон партнёров меняются только они ──
+  const DAY = {
+    date: 13, word: 'Чудо',
+    gift: {
+      title: 'Подарок дня: открытка с козой', lead: 'Новогодние обои на телефон.', how: 'и поставь на заставку телефона',
+      art: 'assets/wallpaper_thumb.jpg', artAlt: 'Обои: коза у ёлки',
+      cta: { text: 'Скачать открытку', href: 'assets/wallpaper_demo.jpg', download: 'Обои — коза у ёлки.jpg' },
+    },
+    from: { name: 'Алины Кругликовой', initials: 'АК', role: 'Делаю сайты и оформление ВК', link: 'https://vk.ru/club226666043', linkText: 'Посмотреть мои работы' },
+  };
+  // Пример окна партнёра (заполнить, когда участницы согласятся):
+  // gift: { title: 'Подарок дня: скидка 15 % на ламинирование', lead: 'До 31 января.', how: 'напиши мастеру в ВК слово дня', cta: { text: 'Написать мастеру', href: 'https://vk.ru/...' } }
+
+  // ── Попап подарка ──
+  const modal = $('giftModal');
+  let lastFocus = null;
+  function fillGift() {
+    const g = DAY.gift, f = DAY.from;
+    $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
+    $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
+    $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
+    $('giftHow').textContent = g.how || '';
+    const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
+    if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
+    else { c.removeAttribute('download'); c.target = '_blank'; c.rel = 'noopener'; }
+  }
+  function openGift() {
+    fillGift(); renderPhrase(); lastFocus = document.activeElement;
+    modal.hidden = false; bell(1046.5, 0, .04);
+    requestAnimationFrame(() => requestAnimationFrame(() => { modal.classList.add('in'); $('giftCta').focus({ preventScroll: true }); }));
+  }
+  function closeGift() {
+    modal.classList.remove('in');
+    setTimeout(() => { modal.hidden = true; reward.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }, 450);
+    if (lastFocus) lastFocus.focus?.({ preventScroll: true });
+  }
+  modal.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeGift));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeGift(); });
+  $('reopenGift').addEventListener('click', openGift);
+
+  // ── Слова: запоминаются в браузере человека (localStorage) ──
+  const KEY = 'advent-nutcracker-2026-words';
+  const loadWords = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  function saveWord() { const w = loadWords(); w[DAY.date] = DAY.word; try { localStorage.setItem(KEY, JSON.stringify(w)); } catch {} }
+  // Фраза: 10 слов дня (13–22 декабря); «к» и «и» стоят сразу. 23-е — проверка фразы, 24-е — розыгрыш
+  const PHRASE = [
+    { w: 'Чудо', d: 13 }, { w: 'приходит', d: 14 }, { w: 'к' }, { w: 'тем,', d: 15 }, { w: 'кто', d: 16 }, { w: 'каждый', d: 17 },
+    { w: 'вечер', d: 18 }, { w: 'зажигает', d: 19 }, { w: 'свет', d: 20 }, { w: 'и' }, { w: 'ждёт', d: 21 }, { w: 'сказку', d: 22 },
+  ];
+  const TOTAL = PHRASE.filter(p => p.d).length;
+  // Фраза — предложение с пропусками: открытые слова видны, на месте закрытых — черта и дата под ней
+  function phraseItems(el) {
+    const w = loadWords(); el.innerHTML = ''; let n = 0;
+    PHRASE.forEach((p, i) => {
+      const s = document.createElement('span');
+      if (!p.d) { s.textContent = p.w; s.className = 'pw free'; }
+      else if (w[p.d]) { s.textContent = w[p.d]; s.className = 'pw on'; n++; }
+      else { s.className = 'pw blank'; s.title = `Слово откроется ${p.d} декабря`; }
+      el.appendChild(s);
+      if (i < PHRASE.length - 1) el.appendChild(document.createTextNode(' '));
+    });
+    el.setAttribute('aria-label', `Секретная фраза: открыто ${n} слов из ${TOTAL}`);
+    return n;
+  }
+  function renderPhrase() {
+    const n = phraseItems($('phrase'));
+    phraseItems($('phraseModal'));
+    $('dwWord').textContent = DAY.word;
+    $('dwCount').textContent = `Собрано ${n} из ${TOTAL}. Следующее слово — завтра`;
+    $('phraseCount').textContent = `· ${n} из ${TOTAL}`;
+  }
+  $('copyWords').addEventListener('click', async () => {
+    const w = loadWords(), text = PHRASE.map(p => !p.d ? p.w : (w[p.d] || '…')).join(' ');
+    try { await navigator.clipboard.writeText(text); $('copyWords').textContent = 'Скопировано'; }
+    catch { $('copyWords').textContent = text; }
+    setTimeout(() => { $('copyWords').textContent = 'Скопировать мои слова'; }, 2000);
+  });
+  replayBtn.addEventListener('click', () => { stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); play(); });
+  addEventListener('resize', measure);
+
+  // ── Снег для варианта Б ──
+  if (variant === 'B' && !reduce) {
+    const c = $('snow'), x = c.getContext('2d'); let fl = [];
+    const fit = () => { c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio; fl = Array.from({ length: 70 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: (Math.random() * 1.6 + .6) * devicePixelRatio, s: Math.random() * .5 + .25, w: Math.random() * 6.28 })); };
+    fit(); addEventListener('resize', fit);
+    (function loop() {
+      x.clearRect(0, 0, c.width, c.height); x.fillStyle = 'rgba(230,240,237,.55)';
+      for (const f of fl) { f.y += f.s * devicePixelRatio; f.w += .01; f.x += Math.sin(f.w) * .3; if (f.y > c.height) { f.y = -4; f.x = Math.random() * c.width; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.28); x.fill(); }
+      requestAnimationFrame(loop);
+    })();
+  }
+
+  const ready = () => { measure(); renderPhrase(); play(); };
+  if (document.readyState === 'complete') ready(); else addEventListener('load', ready);
+})();
