@@ -92,7 +92,9 @@
   function frame(now) {
     const t = (now - t0) / 1000, g = s.gait, ph = s.phase;
     const breath = reduce ? 0 : Math.sin(t * 1.8) * 0.012 * (1 - g);
-    const bob = Math.abs(Math.cos(ph)) * goatH * 0.02 * g;
+    // на ходу не подпрыгивает вверх (копыта отрывались — «парил»), а опускается на подъём копыта при взмахе ноги
+    const legA = 16 * g * Math.abs(Math.sin(ph)) * Math.PI / 180;
+    const bob = -goatH * 0.33 * (1 - Math.cos(legA));
     const idleHead = reduce ? 0 : (Math.sin(t * 0.7) * 2 + Math.sin(t * 1.9) * 0.6) * (1 - g) + Math.sin(ph * 2) * 2.2 * g;
     const wag = reduce ? 0 : Math.sin(t * 9) * (3 + s.wag * 12) + Math.sin(t * 1.3) * 3;
     goat.style.opacity = s.alpha;
