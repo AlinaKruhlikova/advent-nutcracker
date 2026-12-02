@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>15 декабря. Щелкунчик для Мари — адвент «Щелкунчик»</title>
+<meta name="description" content="Сказочный адвент: 12 окон с 13 по 24 декабря. Каждый день новое действие и подарок.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="preload" as="image" href="assets/room.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="v-D">
+
+<div class="page">
+  <header class="top">
+    <a class="brand back" href="../"><span aria-hidden="true">←</span> Все окна адвента</a>
+    <span class="top-right">
+      <span class="day-count">Окно 3 из 12</span>
+      <button class="sound" id="sound" type="button" aria-pressed="true">Звук вкл.</button>
+    </span>
+  </header>
+
+  <main class="layout">
+    <section class="intro">
+      <h1>15 декабря. Щелкунчик для&nbsp;Мари</h1>
+      <p class="lead">Новогодний адвент: 12&nbsp;окон, подарки и&nbsp;секретная фраза.</p>
+    </section>
+
+    <section class="stage-wrap" aria-label="Сцена">
+      <div class="stage" id="stage">
+        <div class="world" id="world">
+          <div class="room" id="room">
+            <img class="room-img" src="assets/room.webp" alt="Гостиная с большой ёлкой и камином" draggable="false">
+          </div>
+
+          <!-- Три коробки: в любой — Щелкунчик -->
+          <div class="box3" data-i="0" hidden><img src="assets/gift_closed.webp" alt="" draggable="false"></div>
+          <div class="box3" data-i="1" hidden><img src="assets/gift_closed.webp" alt="" draggable="false"></div>
+          <div class="box3" data-i="2" hidden><img src="assets/gift_closed.webp" alt="" draggable="false"></div>
+
+          <!-- Щелкунчик-игрушка -->
+          <div class="toy" id="toy" aria-hidden="true">
+            <div class="toy-shadow"></div>
+            <img id="toyImg" src="assets/nc_toy.webp" alt="" draggable="false">
+          </div>
+
+          <!-- Орех: две половинки и свет внутри -->
+          <div class="nut" id="nut" aria-hidden="true">
+            <div class="nut-glow"></div>
+            <svg viewBox="0 0 100 110" class="nut-half nut-l" id="nutL">
+              <defs>
+                <radialGradient id="nutG" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#D9A66A"/><stop offset=".55" stop-color="#A86F38"/><stop offset="1" stop-color="#5E3A1C"/></radialGradient>
+              </defs>
+              <path d="M50 4 C24 4 8 30 8 58 C8 86 26 106 50 106 Z" fill="url(#nutG)" stroke="#3E2410" stroke-width="2.2"/>
+              <path d="M44 14 C30 24 26 40 34 52 C22 60 22 78 36 90 M30 30 C20 38 18 48 22 58 M40 64 C30 70 30 80 38 92 M24 70 C16 78 18 88 26 96 M46 40 C38 44 38 54 44 58 M38 20 C34 16 26 20 24 26" fill="none" stroke="#4A2C14" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+              <path d="M36 22 C28 30 24 40 26 48" fill="none" stroke="#F2D3A0" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+              <path d="M50 4 C46 30 54 52 48 74 C46 88 50 98 50 106" fill="none" stroke="#3E2410" stroke-width="2.4" opacity=".75"/>
+            </svg>
+            <svg viewBox="0 0 100 110" class="nut-half nut-r" id="nutR">
+              <path d="M50 4 C76 4 92 30 92 58 C92 86 74 106 50 106 Z" fill="url(#nutG)" stroke="#3E2410" stroke-width="2.2"/>
+              <path d="M56 14 C70 24 74 40 66 52 C78 60 78 78 64 90 M70 30 C80 38 82 48 78 58 M60 64 C70 70 70 80 62 92 M76 70 C84 78 82 88 74 96 M54 40 C62 44 62 54 56 58 M62 20 C66 16 74 20 76 26" fill="none" stroke="#4A2C14" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>
+              <path d="M50 4 C46 30 54 52 48 74 C46 88 50 98 50 106" fill="none" stroke="#3E2410" stroke-width="2.4" opacity=".75"/>
+            </svg>
+          </div>
+
+          <div class="goat mari" id="goat" aria-hidden="true">
+            <div class="flip" id="flip">
+              <div class="shadow" id="shadow"><i class="hf a"></i><i class="hf b"></i><i class="hf c"></i><i class="hf d"></i></div>
+              <div class="rig" id="rig">
+                <div class="part" id="tail"><img src="assets/mari_tail.webp" alt=""></div>
+                <div class="part" id="legB"><img src="assets/mari_legB.webp" alt=""></div>
+                <div class="part" id="legD"><img src="assets/mari_legD.webp" alt=""></div>
+                <div class="part" id="legA"><img src="assets/mari_legA.webp" alt=""></div>
+                <div class="part" id="legC"><img src="assets/mari_legC.webp" alt=""></div>
+                <div class="part" id="body"><img src="assets/mari_body.webp" alt=""></div>
+                <div class="part" id="head"><img src="assets/mari_head.webp" alt=""></div>
+              </div>
+              <img class="pose pose-bow" id="bowImg" src="assets/mari_bow.webp" alt="">
+              <img class="pose pose-reach" id="reachImg" src="assets/mari_reach.webp" alt="">
+            </div>
+          </div>
+        </div>
+
+        <div class="fade-in" id="fadeIn" aria-hidden="true"></div>
+
+        <button class="hotspot" id="boxHit0" type="button" aria-label="Открыть первую коробку" hidden></button>
+        <button class="hotspot" id="boxHit1" type="button" aria-label="Открыть вторую коробку" hidden></button>
+        <button class="hotspot" id="boxHit2" type="button" aria-label="Открыть третью коробку" hidden></button>
+        <button class="hotspot" id="toyHit" type="button" aria-label="Нажать на Щелкунчика" hidden></button>
+
+        <!-- Программка: правила до начала игры -->
+        <div class="programme" id="programme" hidden>
+          <h2>Как это работает</h2>
+          <ul class="tiles">
+            <li><b>12</b><span>дней</span><small>с&nbsp;13 по&nbsp;24&nbsp;декабря</small></li>
+            <li><b>12</b><span>окон</span><small>сказка и&nbsp;подарок</small></li>
+            <li><b>1</b><span>фраза</span><small>собери&nbsp;— и&nbsp;участвуй в&nbsp;розыгрыше</small></li>
+          </ul>
+          <button class="btn" id="startBtn" type="button">Начать</button>
+        </div>
+
+        <p class="hint off" id="hint" role="status"></p>
+      </div>
+    </section>
+
+    <section class="reward" id="reward" aria-live="polite" hidden>
+      <div class="card word-card">
+        <div class="card-text">
+          <h2>Твоя секретная фраза <span class="muted" id="phraseCount"></span></h2>
+          <p class="phrase" id="phrase" aria-label="Секретная фраза"></p>
+          <div class="word-actions">
+            <button class="text-btn" id="copyWords" type="button">Скопировать мои слова</button>
+            <button class="text-btn" id="reopenGift" type="button">Как забрать подарок</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="next">
+        <p><span class="muted">Завтра, 16&nbsp;декабря:</span> «Полночь»</p>
+        <button class="btn" id="replay" type="button">Посмотреть ещё раз</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Попап подарка. Данные окна — в app.js (DAY), чтобы для партнёров менять только их -->
+  <div class="modal" id="giftModal" hidden>
+    <div class="modal-back" data-close></div>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+      <button class="modal-x" type="button" aria-label="Закрыть" data-close>×</button>
+      <img class="modal-art" id="giftArt" src="" alt="">
+      <div class="modal-body">
+        <h2 id="giftTitle"></h2>
+        <p class="modal-lead" id="giftLead"></p>
+
+        <div class="modal-actions">
+          <a class="btn" id="giftCta" href="#"></a>
+        </div>
+        <p class="how" id="giftHow"></p>
+
+        <div class="day-word">
+          <p class="dw-label">Слово дня</p>
+          <p class="dw-word" id="dwWord"></p>
+          <p class="phrase phrase-sm" id="phraseModal" aria-label="Секретная фраза"></p>
+          <p class="dw-count" id="dwCount"></p>
+        </div>
+
+        <p class="prize"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Zm-3 1h3v2.5A2.5 2.5 0 0 1 4 5Zm16 0h-3v2.5A2.5 2.5 0 0 0 20 5ZM12 13v4m-4 3h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><b>24&nbsp;декабря&nbsp;— розыгрыш.</b> Напиши всю фразу в&nbsp;комментариях к&nbsp;посту адвента в&nbsp;ВК.</span></p>
+
+        <div class="from">
+          <span class="from-ava" id="fromAva" aria-hidden="true"></span>
+          <div class="from-text">
+            <p class="from-name">Подарок от&nbsp;<span id="fromName"></span></p>
+            <p class="from-role" id="fromRole"></p>
+            <a class="btn-vk" id="fromLink" href="#" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0077FF"/><path d="M12.8 17c-4.6 0-7.2-3.1-7.3-8.3h2.3c.1 3.8 1.8 5.4 3.1 5.7V8.7h2.2v3.3c1.3-.1 2.6-1.6 3.1-3.3h2.1c-.4 2-1.9 3.5-3 4.1 1.1.5 2.8 1.8 3.5 4.2h-2.3c-.5-1.6-1.8-2.8-3.4-3V17h-.3Z" fill="#fff"/></svg>
+              <span id="fromLinkText"></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="text-btn" type="button" data-close>Закрыть</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>Адвент Алины Кругликовой, <span class="nowrap">13–24 декабря</span></span><a href="../privacy.html">Конфиденциальность</a>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
