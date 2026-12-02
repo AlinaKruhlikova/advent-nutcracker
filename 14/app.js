@@ -1,4 +1,4 @@
-// Адвент «Щелкунчик» — окно 14 декабря «Ёлка растёт».
+﻿// Адвент «Щелкунчик» — окно 14 декабря «Ёлка растёт».
 // Логика: Дроссельмейер выходит и кланяется → колдует копытцем, гаснет свет →
 // человек ведёт пальцем вверх: ёлка растёт, ярус за ярусом загораются свечи, камера поднимается →
 // звезда вспыхивает, с верхушки падает подарок → коснуться → Дроссельмейер открывает его → попап.
@@ -228,7 +228,7 @@
         { transform: `translate(${x0}px, ${y0}px) scale(.5)`, opacity: 0 },
         { transform: `translate(${mx}px, ${my}px) scale(1)`, opacity: 1, offset: .5 },
         { transform: `translate(${x1 + dx / 2}px, ${y1 + dy / 2}px) scale(.6)`, opacity: 0 }
-      ], { duration: reduce ? 200 : 1100 + Math.random() * 400, delay: i * 45, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }).onfinish = () => sp.remove();
+      ], { duration: reduce ? 200 : 1100 + Math.random() * 400, delay: i * 45, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' }).onfinish = () => sp.remove();
     }
   }
   function burst(x, y, n = 18) {
@@ -238,7 +238,7 @@
       sp.animate([
         { transform: `translate(${x}px, ${y}px) scale(.4)`, opacity: 1 },
         { transform: `translate(${x + Math.cos(a) * d}px, ${y + Math.sin(a) * d}px) scale(.8)`, opacity: 0 }
-      ], { duration: reduce ? 200 : 900 + Math.random() * 600, delay: i * 20, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).onfinish = () => sp.remove();
+      ], { duration: reduce ? 200 : 900 + Math.random() * 600, delay: i * 20, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' }).onfinish = () => sp.remove();
     }
   }
 
