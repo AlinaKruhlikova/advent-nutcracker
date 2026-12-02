@@ -439,7 +439,7 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 .box3[data-i="2"] img { filter: hue-rotate(195deg) saturate(.75) drop-shadow(0 4px 3px rgba(0, 0, 0, .35)); }
 .box3.gone { opacity: 0; }
 
-.toy { position: absolute; left: 0; bottom: 0; z-index: 5; aspect-ratio: 259 / 640; opacity: 0; pointer-events: none; will-change: transform; transform-origin: 50% 100%; }
+.toy { position: absolute; left: 0; bottom: 0; z-index: 5; aspect-ratio: 261 / 640; opacity: 0; pointer-events: none; will-change: transform; transform-origin: 50% 100%; }
 .toy img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .toy-shadow { position: absolute; left: -10%; right: -10%; bottom: -2%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 8, 4, .5), rgba(20, 8, 4, 0)); }
 

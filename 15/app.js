@@ -1,4 +1,4 @@
-// Адвент «Щелкунчик» — окно 15 декабря «Щелкунчик для Мари».
+﻿// Адвент «Щелкунчик» — окно 15 декабря «Щелкунчик для Мари».
 // Логика: Мари входит и кланяется → под ёлкой три коробки → человек выбирает любую (в каждой Щелкунчик) →
 // Мари открывает её копытцем, игрушка поднимается из коробки → Мари колдует орех к Щелкунчику →
 // нажать на Щелкунчика: «щёлк», орех раскалывается, внутри свет → попап.
@@ -59,7 +59,7 @@
     giftH = Hs * (portrait() ? 0.095 : 0.15);
     giftW = giftH * (332 / 311);
     boxes.forEach(b => { b.style.width = giftW + 'px'; b.style.height = giftH + 'px'; });
-    toyH = goatH * 0.8; toyW = toyH * 259 / 640;
+    toyH = goatH * 0.8; toyW = toyH * 261 / 640;
     toy.style.height = toyH + 'px'; toy.style.width = toyW + 'px';
     nutH = toyH * 0.2; nutW = nutH * 100 / 110;
     nut.style.height = nutH + 'px'; nut.style.width = nutW + 'px';
@@ -227,7 +227,7 @@
         { transform: `translate(${x0}px, ${y0}px) scale(.5)`, opacity: 0 },
         { transform: `translate(${mx}px, ${my}px) scale(1)`, opacity: 1, offset: .5 },
         { transform: `translate(${x1 + dx / 2}px, ${y1 + dy / 2}px) scale(.6)`, opacity: 0 }
-      ], { duration: reduce ? 200 : 1100 + Math.random() * 400, delay: i * 45, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }).onfinish = () => sp.remove();
+      ], { duration: reduce ? 200 : 1100 + Math.random() * 400, delay: i * 45, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'both' }).onfinish = () => sp.remove();
     }
   }
   function burst(x, y, n = 18) {
@@ -237,7 +237,7 @@
       sp.animate([
         { transform: `translate(${x}px, ${y}px) scale(.4)`, opacity: 1 },
         { transform: `translate(${x + Math.cos(a) * d}px, ${y + Math.sin(a) * d}px) scale(.8)`, opacity: 0 }
-      ], { duration: reduce ? 200 : 900 + Math.random() * 600, delay: i * 20, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).onfinish = () => sp.remove();
+      ], { duration: reduce ? 200 : 900 + Math.random() * 600, delay: i * 20, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' }).onfinish = () => sp.remove();
     }
   }
 
