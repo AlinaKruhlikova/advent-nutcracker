@@ -1,4 +1,4 @@
-﻿// Адвент «Щелкунчик» — окно 14 декабря «Ёлка растёт».
+// Адвент «Щелкунчик» — окно 14 декабря «Ёлка растёт».
 // Логика: Дроссельмейер выходит и кланяется → колдует копытцем, гаснет свет →
 // человек ведёт пальцем вверх: ёлка растёт, ярус за ярусом загораются свечи, камера поднимается →
 // звезда вспыхивает, с верхушки падает подарок → коснуться → Дроссельмейер открывает его → попап.
@@ -286,6 +286,7 @@
   let timers = [], seenProgramme = false;
   const startPressed = new Promise(res => $('startBtn').addEventListener('click', res, { once: true }));
   function reset() {
+    stage.classList.remove('open'); stage.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('instant')));
     run++; timers.forEach(clearTimeout); timers = []; clearTimeout(idleTimer);
     stage.classList.remove('is-night', 'shown', 'growing');
     Object.assign(s, { x: X.start(), y: 0, tilt: 0, head: 0, wag: 0, face: -1, gait: 0, phase: 0, bow: 0, reach: 0, alpha: 0, k: GROW_MIN, grow: 0, cam: 0 });
@@ -316,6 +317,11 @@
       stage.classList.add('shown');
       const r = stage.getBoundingClientRect();
       if (r.bottom > innerHeight || r.top < 0) stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      // занавес раскрывается — каждое окно начинается как сцена
+      await wait(400, t);
+      stage.classList.add('open');
+      [392, 523.25, 659.25, 783.99].forEach((f, i) => bell(f, i * .2, .035));
+      await wait(1700, t);
       await wait(900, t);
       s.alpha = 1; bell(392, 0, .05);
       await walkTo(X.goat(), 3000, t);
@@ -406,22 +412,21 @@
       // 8. Попап: подарок, слово дня, фраза
       saveWord(); renderPhrase();
       reward.hidden = false;
-      openGift();
+      openGift(document.getElementById('gift')?.getBoundingClientRect());
     } catch (e) { if (e !== 'stop') console.error(e); }
   }
 
   // ── Данные окна: для окна участницы меняются только они ──
-  // Окно 14 пока свободно: подарок от Алины (обои). Если окно займёт участница — заменить gift и from.
+  // Окно 14 — Дарья Фотопроекты (условия прислала 03.12, подпись утверждена 04.12)
   const DAY = {
     date: 14, word: 'приходит',
     gift: {
-      title: 'Подарок дня: обои с Дроссельмейером', lead: 'Ночная ёлка до потолка на заставку телефона.', how: 'и поставь на заставку телефона',
-      art: 'assets/wallpaper_thumb.jpg', artAlt: 'Обои: Дроссельмейер у большой ёлки',
-      cta: { text: 'Скачать обои', href: 'assets/wallpaper.jpg', download: 'Обои — Дроссельмейер и ёлка.jpg' },
+      title: 'Подарок дня: −50 % на фотопроект', lead: 'Скидка 50 % на участие в любом фотопроекте Дарьи, 30 минут. Для всех, действует до лета.', how: 'и пришли ей слово дня',
+      art: 'assets/gift_photo.jpg', artAlt: 'Снимок-полароид: Дроссельмейер у большой ёлки',
+      cta: { text: 'Написать Дарье', href: 'https://vk.ru/fotoproekty051' },
     },
-    from: { name: 'Алины Кругликовой', initials: 'АК', role: 'Делаю сайты и оформление ВК', link: 'https://vk.ru/club226666043', linkText: 'Посмотреть мои работы' },
+    from: { name: 'Дарьи', initials: 'Д', role: 'Фотопроекты в Мурманске', link: 'https://vk.ru/fotoproekty051', linkText: 'Посмотреть фотопроекты' },
   };
-
   // ── Попап подарка ──
   const modal = $('giftModal');
   let lastFocus = null;
@@ -431,15 +436,31 @@
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
     $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
+    $('fromLink').hidden = f.link === g.cta.href;   // кнопка действия уже ведёт туда же — вторую не показываем
     $('giftHow').textContent = g.how || '';
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
     if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
     else { c.removeAttribute('download'); c.target = '_blank'; c.rel = 'noopener'; }
   }
-  function openGift() {
+  // from — прямоугольник подарка: окно с призом вырастает из него
+  const card = modal.querySelector('.modal-card');
+  function openGift(from) {
     fillGift(); renderPhrase(); lastFocus = document.activeElement;
     modal.hidden = false; bell(1046.5, 0, .04);
-    requestAnimationFrame(() => requestAnimationFrame(() => { modal.classList.add('in'); $('giftCta').focus({ preventScroll: true }); }));
+    if (from && from.width && !reduce) {
+      const cr = card.getBoundingClientRect();
+      const dx = from.left + from.width / 2 - (cr.left + cr.width / 2), dy = from.top + from.height * .3 - (cr.top + cr.height / 2);
+      card.style.transition = 'none';
+      card.style.transform = `translate(${dx}px, ${dy}px) scale(.06) rotate(-6deg)`;
+      card.style.opacity = '0';
+      card.getBoundingClientRect();
+      card.style.transition = 'transform .85s cubic-bezier(.2, 1.2, .3, 1), opacity .3s ease-out';
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      modal.classList.add('in'); card.style.transform = ''; card.style.opacity = '';
+      $('giftCta').focus({ preventScroll: true });
+      setTimeout(() => { card.style.transition = ''; }, 900);
+    }));
   }
   function closeGift() {
     modal.classList.remove('in');
@@ -448,7 +469,7 @@
   }
   modal.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeGift));
   addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeGift(); });
-  $('reopenGift').addEventListener('click', openGift);
+  $('reopenGift').addEventListener('click', () => openGift());
 
   // ── Слова: запоминаются в браузере человека (localStorage) ──
   const KEY = 'advent-nutcracker-2026-words';

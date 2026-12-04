@@ -417,3 +417,5 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 .locked-card .lc-timer { margin: 0; color: var(--muted); }
 .locked-card .lc-timer b { color: var(--text); }
 .locked-card .btn { text-decoration: none; display: inline-grid; place-items: center; }
+/* занавес над сценой */
+.curtain { z-index: 6; pointer-events: none; }
