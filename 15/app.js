@@ -338,7 +338,7 @@
       boxes.forEach((b, i) => { if (i !== pick) b.classList.add('gone'); });
       const gx = boxX(pick);
       // Мари подходит к коробке (с той стороны, где стоит) и тянет копытце
-      const reachCenter = (gx + giftW * 0.15 + goatW * 0.27) / W;
+      const reachCenter = (gx + giftW * 0.5 + goatW * 0.33) / W;   // рядом с коробкой, не на ней
       await walkTo(reachCenter, 1300, t);
       if (s.face !== -1) await to({ face: -1 }, 520, t);
       to({ wag: 0 }, 900, t).catch(() => {});
