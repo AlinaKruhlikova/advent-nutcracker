@@ -390,7 +390,7 @@
       hideHint(); giftHit.hidden = true;
       tone(880, .4, .04); s.wag = 1;
       const dir = Math.sign(giftX - s.x * W) || -1;
-      const reachCenter = (giftX - dir * (giftW * 0.1 + goatW * 0.25)) / W;
+      const reachCenter = (giftX - dir * (giftW * 0.5 + goatW * 0.22)) / W;   // рядом с коробкой, не на ней
       await walkTo(reachCenter, 1500, t);
       to({ wag: 0 }, 900, t).catch(() => {});
       await to({ head: -6 }, 300, t);
