@@ -418,9 +418,17 @@
   const DAY = {
     date: 13, word: 'Чудо',
     gift: {
-      title: 'Подарок дня: открытка с козой', lead: 'Новогодние обои на телефон.', how: 'и поставь на заставку телефона',
-      art: 'assets/wallpaper_thumb.jpg', artAlt: 'Обои: коза у ёлки',
-      cta: { text: 'Скачать открытку', href: 'assets/wallpaper_demo.jpg', download: 'Обои — коза у ёлки.jpg' },
+      title: 'Подарок дня: пять новогодних обоев', lead: 'Выбери любые, можно все.', how: 'и поставь на заставку телефона или в блог',
+      art: 'assets/wp_window_t.jpg', artAlt: 'Обои: коза у окна с подарком',
+      cta: { text: 'Скачать обои', href: 'assets/wp_window.jpg', download: 'Обои — коза у окна.jpg' },
+      // выбор обоев: превью слева и кнопка «Скачать» меняются по нажатию
+      choices: [
+        { src: 'assets/wp_window.jpg', thumb: 'assets/wp_window_t.jpg', name: 'коза у окна', alt: 'коза у окна с подарком и письмом' },
+        { src: 'assets/wp_ball.jpg', thumb: 'assets/wp_ball_t.jpg', name: 'бал', alt: 'коза в бальном зале у ёлки' },
+        { src: 'assets/wp_toys.jpg', thumb: 'assets/wp_toys_t.jpg', name: 'мастерская игрушек', alt: 'коза в мастерской игрушек со Щелкунчиком' },
+        { src: 'assets/wp_sweets.jpg', thumb: 'assets/wp_sweets_t.jpg', name: 'страна сладостей', alt: 'коза в розовой стране сладостей' },
+        { src: 'assets/wp_snow.jpg', thumb: 'assets/wp_snow_t.jpg', name: 'снежный лес', alt: 'коза в голубом наряде в снежном лесу под луной' },
+      ],
     },
     from: { name: 'Алины Кругликовой', initials: 'АК', role: 'Делаю сайты и оформление ВК', link: 'https://vk.ru/club226666043', linkText: 'Посмотреть мои работы' },
   };
@@ -440,6 +448,25 @@
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
     if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
     else { c.removeAttribute('download'); c.target = '_blank'; c.rel = 'noopener'; }
+    const box = $('wpChoice');
+    box.hidden = !g.choices;
+    if (g.choices) {
+      box.innerHTML = '';
+      g.choices.forEach((ch, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'wp';
+        b.setAttribute('aria-label', 'Обои: ' + ch.name);
+        const im = document.createElement('img'); im.src = ch.thumb; im.alt = ''; b.appendChild(im);
+        b.addEventListener('click', () => pickWp(i)); box.appendChild(b);
+      });
+      pickWp(wpSel);
+    }
+  }
+  let wpSel = 0;
+  function pickWp(i) {
+    const g = DAY.gift, ch = g.choices[i]; wpSel = i;
+    $('giftArt').src = ch.thumb; $('giftArt').alt = 'Обои: ' + ch.alt;
+    const c = $('giftCta'); c.href = ch.src; c.setAttribute('download', `Обои — ${ch.name}.jpg`);
+    $('wpChoice').querySelectorAll('.wp').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
   }
   // from — прямоугольник подарка: окно с призом вырастает из него
   const card = modal.querySelector('.modal-card');
