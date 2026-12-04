@@ -698,7 +698,12 @@
       const a0 = { x: boat.x - bw * .03, y: boat.y + bh * .16 }; pr.x = a0.x; pr.y = a0.y;
       await jump(fX, floorY, t, 800);
       pr.jx = pr.jy = 0; burst(fX, floorY, 8, 30, 'candy');
-      await wait(300, t);
+      // лодка снова становится маленькой скорлупкой ореха — не спорит с замком
+      boatEl.classList.remove('lit');
+      burst(boat.x, boat.y - bh * .1, 18, bw * .4); [1318.51, 1046.5, 783.99].forEach((f, i) => celesta(f, i * .09, .03));
+      await tween(900, p => { boat.s = 1 - .72 * p; boat.rock = Math.sin(p * Math.PI * 2) * 4 * (1 - p); }, t, easeOut);
+      boat.rock = 0;
+      await wait(200, t);
 
       // 6. Ворота замка вспыхивают светом, сахарный салют, Принц кланяется
       stage.classList.add('gate-open'); fanfare(0);
