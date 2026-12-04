@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>20 декабря. Путь в страну сладостей — адвент «Щелкунчик»</title>
+<meta name="description" content="Сказочный адвент: 12 окон с 13 по 24 декабря. Каждый день новое действие и подарок.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="preload" as="image" href="assets/snow.webp">
+<link rel="preload" as="image" href="assets/sweets.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="v-D">
+
+<div class="page">
+  <header class="top">
+    <a class="brand back" href="../"><span aria-hidden="true">←</span> Все окна адвента</a>
+    <span class="top-right">
+      <span class="day-count">Окно 8 из 12</span>
+      <button class="sound" id="sound" type="button" aria-pressed="true">Звук вкл.</button>
+    </span>
+  </header>
+
+  <main class="layout">
+    <section class="intro">
+      <h1>20 декабря. Путь в&nbsp;страну сладостей</h1>
+      <p class="lead">Новогодний адвент: 12&nbsp;окон, подарки и&nbsp;секретная фраза.</p>
+    </section>
+
+    <section class="stage-wrap" aria-label="Сцена">
+      <div class="stage" id="stage">
+        <div class="world" id="world">
+          <!-- Панорама: зимний лес из вчерашнего окна → страна сладостей. Камера едет вместе с лодкой -->
+          <div class="pano" id="pano">
+            <img class="pano-snow" id="panoSnow" src="assets/snow.webp" alt="Ночной зимний лес" draggable="false">
+            <img class="pano-snow mirror" id="panoSnow2" src="assets/snow.webp" alt="" draggable="false">
+            <div class="pano-sweets" id="panoSweets">
+              <img src="assets/sweets.webp" alt="Страна сладостей: замок Конфитюренбург, леденцы и пирожные" draggable="false">
+              <div class="gate-glow" id="gateGlow"></div>
+              <div class="gate-beam" id="gateBeam"></div>
+            </div>
+          </div>
+          <div class="tint" id="tint" aria-hidden="true"></div>
+
+          <!-- Лимонадная река: холст, тает из снега под пальцем -->
+          <canvas class="river" id="river" aria-hidden="true"></canvas>
+
+          <!-- Лодка из половинки ореха Кракатук: задняя стенка за Принцем, борт перед ним -->
+          <div class="boat" id="boat" aria-hidden="true">
+            <div class="boat-glow"></div>
+            <svg class="boat-back" viewBox="0 0 400 200">
+              <defs>
+                <radialGradient id="bIn" cx="50%" cy="30%" r="70%">
+                  <stop offset="0" stop-color="#5A3414"/><stop offset=".7" stop-color="#3B200B"/><stop offset="1" stop-color="#2A1606"/>
+                </radialGradient>
+              </defs>
+              <path d="M14 66 C 60 26, 340 18, 388 58 C 330 92, 70 98, 14 66 Z" fill="url(#bIn)"/>
+              <path d="M40 60 C 120 40, 280 36, 360 56" fill="none" stroke="#6E4318" stroke-width="3" opacity=".6"/>
+              <path d="M70 70 C 150 54, 260 52, 330 66" fill="none" stroke="#24120A" stroke-width="4" opacity=".5"/>
+            </svg>
+            <svg class="boat-front" viewBox="0 0 400 200">
+              <defs>
+                <linearGradient id="bHull" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#E9B45A"/><stop offset=".35" stop-color="#B9792E"/><stop offset=".75" stop-color="#7A4517"/><stop offset="1" stop-color="#4E2A0C"/>
+                </linearGradient>
+                <linearGradient id="bRim" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#C99234"/><stop offset=".45" stop-color="#FFE7A6"/><stop offset=".6" stop-color="#F1C76A"/><stop offset="1" stop-color="#B57E2A"/>
+                </linearGradient>
+                <radialGradient id="bLamp" cx="50%" cy="50%" r="50%">
+                  <stop offset="0" stop-color="#FFF6D8"/><stop offset=".4" stop-color="#FFD27A"/><stop offset="1" stop-color="#FFB040" stop-opacity="0"/>
+                </radialGradient>
+                <clipPath id="bClip"><path d="M14 66 C 70 98, 330 92, 388 58 C 384 120, 330 176, 205 182 C 80 184, 22 130, 14 66 Z"/></clipPath>
+              </defs>
+              <!-- флажок на корме: леденцовая мачта -->
+              <g transform="translate(46 70)">
+                <rect x="-3" y="-78" width="6" height="80" rx="3" fill="#FFF4E6"/>
+                <path d="M-3 -70 l6 -6 M-3 -56 l6 -6 M-3 -42 l6 -6 M-3 -28 l6 -6 M-3 -14 l6 -6" stroke="#C8313E" stroke-width="4"/>
+                <path class="pennant" d="M3 -76 C 26 -74, 40 -66, 54 -64 C 40 -60, 24 -54, 3 -54 Z" fill="#C8313E"/>
+                <path d="M3 -70 C 22 -68, 32 -64, 42 -63" stroke="#FFE2A0" stroke-width="2" fill="none"/>
+              </g>
+              <!-- корпус: скорлупа грецкого ореха, позолоченная -->
+              <path d="M14 66 C 70 98, 330 92, 388 58 C 384 120, 330 176, 205 182 C 80 184, 22 130, 14 66 Z" fill="url(#bHull)"/>
+              <!-- извилистые борозды скорлупы рисует app.js (walnut) -->
+              <g clip-path="url(#bClip)" fill="none" stroke-linecap="round" stroke-linejoin="round" id="walnut"></g>
+              <g clip-path="url(#bClip)">
+                <ellipse cx="160" cy="104" rx="130" ry="16" fill="#FFF0C8" opacity=".22"/>
+                <path d="M14 66 C 22 130, 80 184, 205 182 C 330 176, 384 120, 388 58 C 380 150, 300 192, 205 194 C 90 196, 20 150, 14 66 Z" fill="#2E1606" opacity=".35"/>
+              </g>
+              <!-- позолоченный край скорлупы -->
+              <path d="M14 66 C 70 98, 330 92, 388 58" fill="none" stroke="url(#bRim)" stroke-width="9" stroke-linecap="round"/>
+              <path d="M30 72 C 90 92, 300 88, 372 64" fill="none" stroke="#FFF6D6" stroke-width="2" opacity=".7" stroke-linecap="round"/>
+              <!-- фонарик на носу -->
+              <path d="M380 62 C 392 40, 404 30, 396 12" fill="none" stroke="#C99234" stroke-width="4" stroke-linecap="round"/>
+              <circle class="lamp-halo" cx="394" cy="22" r="26" fill="url(#bLamp)"/>
+              <rect x="387" y="12" width="14" height="18" rx="4" fill="#FFE9A8" stroke="#B57E2A" stroke-width="2.5"/>
+              <path d="M386 12 h16 l-8 -7 Z" fill="#C99234"/>
+            </svg>
+          </div>
+
+          <!-- вода перед бортом: низ скорлупы под водой -->
+          <canvas class="river-front" id="riverFront" aria-hidden="true"></canvas>
+
+          <!-- Принц: позы меняет data-pose, каждая выставлена по своим задним копытам -->
+          <div class="prince" id="prince" data-pose="stand" aria-hidden="true">
+            <div class="pr-shadow" id="prShadow"></div>
+            <img class="pr pr-stand" id="prStand" src="assets/nc_pr.webp" alt="" draggable="false">
+            <img class="pr pr-bow" id="prBow" src="assets/nc_prbow.webp" alt="" draggable="false">
+            <img class="pr pr-reach" id="prReach" src="assets/nc_prreach.webp" alt="" draggable="false">
+          </div>
+
+          <!-- Подарок вылетает из ворот замка и встаёт рядом с Принцем -->
+          <div class="gift floor" id="gift">
+            <div class="gift-shadow"></div>
+            <img id="giftImg" src="assets/gift_closed.webp" alt="Подарочная коробка" draggable="false">
+            <div class="glow"></div>
+          </div>
+        </div>
+        <div class="curtain left" aria-hidden="true"></div>
+        <div class="curtain right" aria-hidden="true"></div>
+        <canvas class="snowfx" id="snowfx" aria-hidden="true"></canvas>
+        <div class="fade-in" id="fadeIn" aria-hidden="true"></div>
+        <div class="flash" id="flash" aria-hidden="true"></div>
+        <button class="hotspot" id="giftHit" type="button" aria-label="Коснуться коробки" hidden></button>
+        <!-- Программка: правила до начала игры -->
+        <div class="programme" id="programme" hidden>
+          <h2>Как это работает</h2>
+          <ul class="tiles">
+            <li><b>12</b><span>дней</span><small>с&nbsp;13 по&nbsp;24&nbsp;декабря</small></li>
+            <li><b>12</b><span>окон</span><small>сказка и&nbsp;подарок</small></li>
+            <li><b>1</b><span>фраза</span><small>собери&nbsp;— и&nbsp;участвуй в&nbsp;розыгрыше</small></li>
+          </ul>
+          <button class="btn" id="startBtn" type="button">Начать</button>
+        </div>
+
+        <p class="hint off" id="hint" role="status"></p>
+        <button class="show-me" id="showMe" type="button" hidden>Помочь</button>
+      </div>
+    </section>
+
+    <section class="reward" id="reward" aria-live="polite" hidden>
+      <div class="card word-card">
+        <div class="card-text">
+          <h2>Твоя секретная фраза <span class="muted" id="phraseCount"></span></h2>
+          <p class="phrase" id="phrase" aria-label="Секретная фраза"></p>
+          <div class="word-actions">
+            <button class="text-btn" id="copyWords" type="button">Скопировать мои слова</button>
+            <button class="text-btn" id="reopenGift" type="button">Как забрать подарок</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="next">
+        <p><span class="muted">Завтра, 21&nbsp;декабря:</span> «Шоколад, кофе, чай»</p>
+        <button class="btn" id="replay" type="button">Посмотреть ещё раз</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Попап подарка. Данные окна — в app.js (DAY), чтобы для партнёров менять только их -->
+  <div class="modal" id="giftModal" hidden>
+    <div class="modal-back" data-close></div>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+      <button class="modal-x" type="button" aria-label="Закрыть" data-close>×</button>
+      <img class="modal-art" id="giftArt" src="" alt="">
+      <div class="modal-body">
+        <h2 id="giftTitle"></h2>
+        <p class="modal-lead" id="giftLead"></p>
+
+        <div class="modal-actions">
+          <a class="btn" id="giftCta" href="#"></a>
+        </div>
+        <p class="how" id="giftHow"></p>
+
+        <div class="day-word">
+          <p class="dw-label">Слово дня</p>
+          <p class="dw-word" id="dwWord"></p>
+          <p class="phrase phrase-sm" id="phraseModal" aria-label="Секретная фраза"></p>
+          <p class="dw-count" id="dwCount"></p>
+        </div>
+
+        <p class="prize"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Zm-3 1h3v2.5A2.5 2.5 0 0 1 4 5Zm16 0h-3v2.5A2.5 2.5 0 0 0 20 5ZM12 13v4m-4 3h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><b>24&nbsp;декабря&nbsp;— розыгрыш.</b> Напиши всю фразу в&nbsp;комментариях к&nbsp;посту адвента в&nbsp;ВК.</span></p>
+
+        <div class="from">
+          <span class="from-ava" id="fromAva" aria-hidden="true"></span>
+          <div class="from-text">
+            <p class="from-name">Подарок от&nbsp;<span id="fromName"></span></p>
+            <p class="from-role" id="fromRole"></p>
+            <a class="btn-vk" id="fromLink" href="#" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0077FF"/><path d="M12.8 17c-4.6 0-7.2-3.1-7.3-8.3h2.3c.1 3.8 1.8 5.4 3.1 5.7V8.7h2.2v3.3c1.3-.1 2.6-1.6 3.1-3.3h2.1c-.4 2-1.9 3.5-3 4.1 1.1.5 2.8 1.8 3.5 4.2h-2.3c-.5-1.6-1.8-2.8-3.4-3V17h-.3Z" fill="#fff"/></svg>
+              <span id="fromLinkText"></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="text-btn" type="button" data-close>Закрыть</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>Адвент Алины Кругликовой, <span class="nowrap">13–24 декабря</span></span><a href="../privacy.html">Конфиденциальность</a>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
