@@ -359,3 +359,6 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 .wp img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .wp[aria-pressed="true"] { border-color: var(--accent); }
 @media (hover: hover) { .wp:hover { transform: translateY(-2px); } }
+/* вторая кнопка «Скачать все пять» — контурная, рядом с основной */
+.btn-ghost { background: none; border: 1px solid var(--accent); color: var(--accent); cursor: pointer; }
+.btn-ghost:disabled { opacity: .7; cursor: default; }

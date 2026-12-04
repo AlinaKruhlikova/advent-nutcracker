@@ -128,6 +128,7 @@
   // ── Время ──
   let run = 0;
   const alive = t => t === run;
+  const coarse = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   const wait = (ms, t) => new Promise((res, rej) => setTimeout(() => alive(t) ? res() : rej('stop'), reduce ? Math.min(ms, 300) : ms));
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const easeOut = x => 1 - Math.pow(1 - x, 3);
@@ -223,17 +224,30 @@
       const p = tasselPoint();
       if (Math.hypot(p.x - x, p.y - y) < Math.max(70, W * 0.12)) {
         found = true; showMe.hidden = true;
-        showHint('Потяни за кисть', p.x, p.y + p.h * 0.28 + 8);
         tone(1318.5, .5, .04);
+        setCandleAside(p);
       }
     }
   }
-  const candleFromEvent = e => { if (!searching) return; const st = stage.getBoundingClientRect(); moveCandle(e.clientX - st.left, e.clientY - st.top); };
+  // Кисть нашлась: свеча отходит в сторону и встаёт рядом, светит на кисть. Тянуть кисть — пальцем, не свечой
+  function setCandleAside(p) {
+    const side = p.x > W * 0.5 ? -1 : 1, tx = p.x + side * Math.max(56, W * 0.09), ty = p.y + p.h * 0.12;
+    const x0 = candleX, y0 = candleY, t = run;
+    tween(650, k => {
+      candleX = x0 + (tx - x0) * k; candleY = y0 + (ty - y0) * k;
+      candle.style.transform = `translate(${candleX}px, ${candleY}px)`;
+      // свет — между свечой и кистью, чтобы видно было обеих
+      dark.style.setProperty('--cx', (candleX + p.x) / 2 + 'px'); dark.style.setProperty('--cy', (candleY + p.y) / 2 + 'px');
+    }, t, easeOut).then(() => {
+      if (alive(t) && openResolve) showHint(coarse ? 'Потяни кисть пальцем вниз' : 'Потяни кисть мышью вниз', p.x, p.y + p.h * 0.28 + 8);
+    }).catch(() => {});
+  }
+  const candleFromEvent = e => { if (!searching || found) return; const st = stage.getBoundingClientRect(); moveCandle(e.clientX - st.left, e.clientY - st.top); };
   stage.addEventListener('pointermove', candleFromEvent);
   stage.addEventListener('pointerdown', candleFromEvent);
   showMe.addEventListener('click', () => {
     const p = tasselPoint(), x0 = candleX, y0 = candleY;
-    tween(900, k => moveCandle(x0 + (p.x - x0) * k, y0 + (p.y - y0) * k), run).catch(() => {});
+    tween(900, k => { if (!found) moveCandle(x0 + (p.x - x0) * k, y0 + (p.y - y0) * k); }, run).catch(() => {});
   });
 
   // ── Шнур: потянуть или нажать ──
@@ -387,7 +401,7 @@
 
       // 6. Коза идёт к ёлке (разворачивается к подарку), встаёт и тянет копытце — готовый рисунок с перетеканием
       const x1 = giftX, dir = Math.sign(x1 - s.x * W) || -1;
-      const reachCenter = (x1 - dir * (giftW * 0.1 + goatW * 0.306)) / W;   // копытце над коробкой
+      const reachCenter = (x1 - dir * (giftW * 0.5 + goatW * 0.2)) / W;   // стоит рядом с коробкой, копытце тянется к её краю (не наступает)
       await walkTo(reachCenter, 1600, t);
       to({ wag: 0 }, 900, t).catch(() => {});
       await to({ head: -6 }, 300, t);
@@ -449,7 +463,7 @@
     if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
     else { c.removeAttribute('download'); c.target = '_blank'; c.rel = 'noopener'; }
     const box = $('wpChoice');
-    box.hidden = !g.choices;
+    box.hidden = !g.choices; $('giftAll').hidden = !g.choices;
     if (g.choices) {
       box.innerHTML = '';
       g.choices.forEach((ch, i) => {
@@ -462,6 +476,19 @@
     }
   }
   let wpSel = 0;
+  // «Скачать все»: каждая картинка — отдельным файлом, по очереди (браузер может один раз спросить разрешение)
+  $('giftAll').addEventListener('click', async () => {
+    const btn = $('giftAll'), list = DAY.gift.choices || [];
+    btn.disabled = true;
+    for (let i = 0; i < list.length; i++) {
+      btn.textContent = `Скачиваю ${i + 1} из ${list.length}…`;
+      const a = document.createElement('a'); a.href = list[i].src; a.download = `Обои ${i + 1} — ${list[i].name}.jpg`;
+      document.body.appendChild(a); a.click(); a.remove();
+      await new Promise(r => setTimeout(r, 700));
+    }
+    btn.textContent = 'Готово, все пять скачаны'; btn.disabled = false;
+    setTimeout(() => { btn.textContent = 'Скачать все пять'; }, 3000);
+  });
   function pickWp(i) {
     const g = DAY.gift, ch = g.choices[i]; wpSel = i;
     $('giftArt').src = ch.thumb; $('giftArt').alt = 'Обои: ' + ch.alt;
