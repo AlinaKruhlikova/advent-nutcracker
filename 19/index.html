@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>19 декабря. Вальс снежных хлопьев — адвент «Щелкунчик»</title>
+<meta name="description" content="Сказочный адвент: 12 окон с 13 по 24 декабря. Каждый день новое действие и подарок.">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="preload" as="image" href="assets/snow.webp">
+<link rel="preload" as="image" href="assets/sf_waltz.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="v-D">
+
+<div class="page">
+  <header class="top">
+    <a class="brand back" href="../"><span aria-hidden="true">←</span> Все окна адвента</a>
+    <span class="top-right">
+      <span class="day-count">Окно 7 из 12</span>
+      <button class="sound" id="sound" type="button" aria-pressed="true">Звук вкл.</button>
+    </span>
+  </header>
+
+  <main class="layout">
+    <section class="intro">
+      <h1>19 декабря. Вальс снежных хлопьев</h1>
+      <p class="lead">Новогодний адвент: 12&nbsp;окон, подарки и&nbsp;секретная фраза.</p>
+    </section>
+
+    <section class="stage-wrap" aria-label="Сцена">
+      <div class="stage" id="stage">
+        <div class="world" id="world">
+          <div class="room" id="room">
+            <img class="room-img" src="assets/snow.webp" alt="Ночной зимний лес под северным сиянием" draggable="false">
+          </div>
+          <div class="aurora" id="aurora" aria-hidden="true"></div>
+
+          <!-- Принц из вчерашнего окна стоит сбоку и смотрит на небо -->
+          <img class="prince-side" id="prince" src="assets/nc_pr.webp" alt="" draggable="false">
+
+          <!-- Снежинка, которую рисует человек: шесть лучей и отражение -->
+          <canvas class="crystal" id="crystal" aria-hidden="true"></canvas>
+
+          <!-- Коза-Снежинка собирается из снега, танцует вальс, кланяется и протягивает копыто с подарком. Позы меняет data-pose -->
+          <div class="hero" id="hero" aria-hidden="true">
+            <div class="hero-glow" id="heroGlow"></div>
+            <div class="hero-shadow"></div>
+            <img class="sf-waltz" id="sfWaltz" src="assets/sf_waltz.webp" alt="" draggable="false">
+            <img class="sf-reach" id="sfReach" src="assets/sf_reach.webp" alt="" draggable="false">
+            <img class="sf-stand" src="assets/sf_stand.webp" alt="" draggable="false">
+            <img class="sf-bow" src="assets/sf_bow.webp" alt="" draggable="false">
+            <canvas class="mini" id="mini"></canvas>
+            <div class="gift held" id="gift">
+              <img id="giftImg" src="assets/gift_closed.webp" alt="Подарочная коробка" draggable="false">
+              <div class="glow"></div>
+            </div>
+          </div>
+        </div>
+        <div class="curtain left" aria-hidden="true"></div>
+        <div class="curtain right" aria-hidden="true"></div>
+        <canvas class="snowfx" id="snowfx" aria-hidden="true"></canvas>
+        <div class="fade-in" id="fadeIn" aria-hidden="true"></div>
+        <div class="flash" id="flash" aria-hidden="true"></div>
+        <button class="hotspot" id="giftHit" type="button" aria-label="Коснуться коробки" hidden></button>
+        <!-- Программка: правила до начала игры -->
+        <div class="programme" id="programme" hidden>
+          <h2>Как это работает</h2>
+          <ul class="tiles">
+            <li><b>12</b><span>дней</span><small>с&nbsp;13 по&nbsp;24&nbsp;декабря</small></li>
+            <li><b>12</b><span>окон</span><small>сказка и&nbsp;подарок</small></li>
+            <li><b>1</b><span>фраза</span><small>собери&nbsp;— и&nbsp;участвуй в&nbsp;розыгрыше</small></li>
+          </ul>
+          <button class="btn" id="startBtn" type="button">Начать</button>
+        </div>
+
+        <p class="hint off" id="hint" role="status"></p>
+        <button class="show-me" id="showMe" type="button" hidden>Помочь</button>
+      </div>
+    </section>
+
+    <section class="reward" id="reward" aria-live="polite" hidden>
+      <div class="card word-card">
+        <div class="card-text">
+          <h2>Твоя секретная фраза <span class="muted" id="phraseCount"></span></h2>
+          <p class="phrase" id="phrase" aria-label="Секретная фраза"></p>
+          <div class="word-actions">
+            <button class="text-btn" id="copyWords" type="button">Скопировать мои слова</button>
+            <button class="text-btn" id="reopenGift" type="button">Как забрать подарок</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="next">
+        <p><span class="muted">Завтра, 20&nbsp;декабря:</span> «Путь в&nbsp;страну сладостей»</p>
+        <button class="btn" id="replay" type="button">Посмотреть ещё раз</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Попап подарка. Данные окна — в app.js (DAY), чтобы для партнёров менять только их -->
+  <div class="modal" id="giftModal" hidden>
+    <div class="modal-back" data-close></div>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="giftTitle">
+      <button class="modal-x" type="button" aria-label="Закрыть" data-close>×</button>
+      <img class="modal-art" id="giftArt" src="" alt="">
+      <div class="modal-body">
+        <h2 id="giftTitle"></h2>
+        <p class="modal-lead" id="giftLead"></p>
+
+        <div class="modal-actions">
+          <a class="btn" id="giftCta" href="#"></a>
+        </div>
+        <p class="how" id="giftHow"></p>
+
+        <div class="day-word">
+          <p class="dw-label">Слово дня</p>
+          <p class="dw-word" id="dwWord"></p>
+          <p class="phrase phrase-sm" id="phraseModal" aria-label="Секретная фраза"></p>
+          <p class="dw-count" id="dwCount"></p>
+        </div>
+
+        <p class="prize"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0V4Zm-3 1h3v2.5A2.5 2.5 0 0 1 4 5Zm16 0h-3v2.5A2.5 2.5 0 0 0 20 5ZM12 13v4m-4 3h8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><b>24&nbsp;декабря&nbsp;— розыгрыш.</b> Напиши всю фразу в&nbsp;комментариях к&nbsp;посту адвента в&nbsp;ВК.</span></p>
+
+        <div class="from">
+          <span class="from-ava" id="fromAva" aria-hidden="true"></span>
+          <div class="from-text">
+            <p class="from-name">Подарок от&nbsp;<span id="fromName"></span></p>
+            <p class="from-role" id="fromRole"></p>
+            <a class="btn-vk" id="fromLink" href="#" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#0077FF"/><path d="M12.8 17c-4.6 0-7.2-3.1-7.3-8.3h2.3c.1 3.8 1.8 5.4 3.1 5.7V8.7h2.2v3.3c1.3-.1 2.6-1.6 3.1-3.3h2.1c-.4 2-1.9 3.5-3 4.1 1.1.5 2.8 1.8 3.5 4.2h-2.3c-.5-1.6-1.8-2.8-3.4-3V17h-.3Z" fill="#fff"/></svg>
+              <span id="fromLinkText"></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="text-btn" type="button" data-close>Закрыть</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot">
+    <span>Адвент Алины Кругликовой, <span class="nowrap">13–24 декабря</span></span><a href="../privacy.html">Конфиденциальность</a>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
