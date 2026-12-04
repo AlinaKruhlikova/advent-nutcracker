@@ -15,7 +15,7 @@
     { d: 17, area: 'e', shape: 'arch',  scene: 'battle',   title: 'Битва с Мышиным королём',  riddle: 'Его войско шуршит под полом' },
     { d: 18, area: 'f', shape: 'rect',  scene: 'battle',   title: 'Превращение',              riddle: 'Деревянный станет живым' },
     { d: 19, area: 'g', shape: 'rect',  scene: 'snow',     title: 'Вальс снежных хлопьев',    riddle: 'Она кружится и тает на ладони' },
-    { d: 20, area: 'h', shape: 'arch',  scene: 'sweets',   title: 'Путь в страну сладостей',  riddle: 'Дорога, по которой идут облизываясь' },
+    { d: 20, area: 'h', shape: 'arch',  scene: 'sweets',   title: 'Путь в страну сладостей',  riddle: 'Река, по которой плывут облизываясь' },
     { d: 21, area: 'i', shape: 'round', scene: 'sweets',   title: 'Шоколад, кофе, чай',       riddle: 'Три чашки, три танца' },
     { d: 22, area: 'j', shape: 'arch',  scene: 'ballroom', title: 'Вальс цветов',             riddle: 'Самый душистый танец бала' },
     { d: 23, area: 'k', shape: 'rect',  scene: 'ballroom', title: 'Па-де-де',                 riddle: 'Двое, и весь зал замирает' },
