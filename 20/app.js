@@ -247,6 +247,7 @@
   function place(now) {
     const t = now / 1000;
     pano.style.transform = `translate3d(${-camX()}px, 0, 0)`;
+    panoSweets.style.setProperty('--m0', smooth(.6, 1, cam.p).toFixed(3));
     tint.style.opacity = String(Math.sin(Math.min(1, cam.p) * Math.PI) * .55 * smooth(.15, .4, cam.p) + rv.sugar * .25);
     // лодка: на воде покачивается
     const bob = boat.afloat * (reduce ? 0 : Math.sin(t * 1.9) * bh * .035);

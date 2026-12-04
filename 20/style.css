@@ -558,7 +558,8 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 .pano-snow.mirror { transform: scaleX(-1); }
 .pano-sweets img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 /* лес перетекает в сладости: левый край страны сладостей растворяется */
-.pano-sweets { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 32%); mask-image: linear-gradient(to right, transparent 0, #000 32%); }
+/* к концу пути (--m0 → 1) край становится плотным: от леса ничего не просвечивает */
+.pano-sweets { --m0: 0; -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, var(--m0)) 0, #000 32%); mask-image: linear-gradient(to right, rgba(0, 0, 0, var(--m0)) 0, #000 32%); }
 .gate-glow { position: absolute; left: calc(622 / 1150 * 100%); top: calc(318 / 766 * 100%); width: 34%; aspect-ratio: 1; transform: translate(-50%, -50%) scale(.6); border-radius: 50%;
   background: radial-gradient(closest-side, rgba(255, 246, 214, .95), rgba(255, 214, 140, .5) 38%, rgba(255, 190, 100, 0)); opacity: 0; mix-blend-mode: screen; pointer-events: none;
   transition: opacity 1.4s var(--ease), transform 1.8s var(--ease); }
