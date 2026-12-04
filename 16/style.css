@@ -504,3 +504,11 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 @keyframes swing { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
 @media (prefers-reduced-motion: reduce) { .orn { animation: none; } }
 .flyer { position: absolute; left: -9px; top: -9px; z-index: 7; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle, #FFF6DA, #FFD27A 45%, rgba(255, 190, 90, 0) 72%); box-shadow: 0 0 18px 8px rgba(255, 206, 120, .55); pointer-events: none; }
+
+/* занавес над сценой */
+.curtain { z-index: 6; pointer-events: none; }
+
+/* ── Правка 04.12: часы раскрываются, как шкатулка ── */
+.clock-wrap.glowing { background: radial-gradient(closest-side, rgba(255, 214, 140, .55), rgba(255, 190, 90, .12) 60%, rgba(10, 6, 8, .2)); }
+.clock-wrap.glowing .clock { box-shadow: 0 0 30px 10px rgba(255, 206, 120, .55), 0 8px 18px rgba(0, 0, 0, .45); }
+.gift-fly { position: absolute; left: 0; top: 0; z-index: 10; height: auto; max-width: none; pointer-events: none; filter: drop-shadow(0 0 10px rgba(255, 210, 130, .8)); }

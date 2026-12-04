@@ -1,4 +1,4 @@
-﻿// Адвент «Щелкунчик» — окно 16 декабря «Полночь».
+// Адвент «Щелкунчик» — окно 16 декабря «Полночь».
 // Логика: ночная гостиная, игрушка Щелкунчик под ёлкой → каминные часы, без четверти двенадцать →
 // человек ведёт минутную стрелку по кругу до 12 → часы бьют полночь, игрушка оживает и вырастает →
 // опускается на четыре копыта, выходит, кланяется, наколдовывает подарок → попап.
@@ -262,6 +262,8 @@
   let seenProgramme = false;
   const startPressed = new Promise(res => $('startBtn').addEventListener('click', res, { once: true }));
   function reset() {
+    clock.getAnimations().forEach(a => a.cancel()); clock.style.transformOrigin = ''; clockWrap.classList.remove('glowing'); stage.querySelectorAll('.gift-fly').forEach(n => n.remove());
+    stage.classList.remove('open'); stage.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('instant')));
     run++; clearTimeout(idleTimer);
     stage.classList.remove('shown', 'is-night');
     Object.assign(s, { x: X.walk(), y: 0, sc: 1, tilt: 0, head: 0, wag: 0, face: 1, gait: 0, phase: 0, toy: 0, up: 1, bow: 0, reach: 0, alpha: 0, aura: 0 });
@@ -293,6 +295,11 @@
       stage.classList.add('shown', 'is-night');
       const r = stage.getBoundingClientRect();
       if (r.bottom > innerHeight || r.top < 0) stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      // занавес раскрывается — каждое окно начинается как сцена
+      await wait(400, t);
+      stage.classList.add('open');
+      [392, 523.25, 659.25, 783.99].forEach((f, i) => bell(f, i * .2, .035));
+      await wait(1700, t);
       await wait(1800, t);
       showHint('Без четверти полночь. Все спят', W / 2, H * 0.12);
       await wait(1900, t);
@@ -356,16 +363,33 @@
       await to({ bow: 0, head: 4 }, 260, t);
       await wait(300, t);
 
-      // 7. Наколдовывает подарок перед собой и открывает его
+      // 7. Часы раскрываются, как шкатулка: дверца-циферблат распахивается, из света вылетает подарок
+      const cr0 = clock.getBoundingClientRect();
+      const ccx = cr0.left - sr.left + cr0.width / 2, ccy = cr0.top - sr.top + cr0.height / 2;
+      clockWrap.classList.add('in', 'glowing');
+      [1567.98, 1318.5, 1046.5].forEach((f, i) => bell(f, i * .15, .04));
+      await wait(800, t);
+      clock.style.transformOrigin = '0% 50%';
+      const door = clock.animate([{ transform: 'perspective(900px) rotateY(0deg)' }, { transform: 'perspective(900px) rotateY(-78deg)' }], { duration: reduce ? 150 : 900, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' });
+      tone(330, .3, .04, 'triangle');
+      await wait(500, t);
+      giftX = Math.min(W - giftW * 0.7, s.x * W + s.face * goatW * 0.62); giftLift = 0; giftScale = 1;
+      const fly = document.createElement('img'); fly.className = 'gift-fly'; fly.src = 'assets/gift_closed.webp'; fly.alt = '';
+      fly.style.width = giftW + 'px'; stage.appendChild(fly);
+      burst(ccx, ccy, 24, 90); shimmer();
+      await fly.animate([
+        { transform: `translate(${ccx - giftW / 2}px, ${ccy - giftH / 2}px) scale(.15) rotate(0deg)`, opacity: 0 },
+        { transform: `translate(${ccx - giftW / 2}px, ${ccy - giftH * 1.2}px) scale(.7) rotate(-12deg)`, opacity: 1, offset: .3 },
+        { transform: `translate(${giftX - giftW / 2}px, ${H - floorY - giftH}px) scale(1) rotate(0deg)`, opacity: 1 }
+      ], { duration: reduce ? 200 : 1300, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }).finished;
+      placeGift(); gift.hidden = false; fly.remove();
+      tone(196, .18, .06, 'triangle'); burst(giftX, H - floorY - giftH * .3, 10, 40);
+      door.reverse(); clockWrap.classList.remove('in', 'glowing');
+      await wait(500, t);
+      // Щелкунчик тянет копытце к подарку
       burst(s.x * W, H - floorY - goatH * 0.5, 14);
       await to({ reach: 1 }, 220, t);
-      const hx = s.x * W + s.face * goatW * 0.25, hy = H - floorY - goatH * 0.96;
-      giftX = Math.min(W - giftW * 0.7, s.x * W + s.face * goatW * 0.62); giftLift = 0; giftScale = 0.2; placeGift();
-      sparks(hx, hy, giftX, H - floorY - giftH * 0.6, 16); shimmer();
-      await wait(700, t);
-      gift.hidden = false;
-      await tween(600, p => { giftScale = 0.2 + 0.8 * p; giftLift = Math.sin(p * Math.PI) * giftH * 0.4; placeGift(); }, t, easeOut);
-      tone(220, .25, .06, 'triangle');
+      await wait(300, t);      tone(220, .25, .06, 'triangle');
       await wait(500, t);
       giftImg.src = 'assets/gift_ajar.webp'; tone(520, .2, .04, 'triangle');
       await wait(420, t);
@@ -379,7 +403,7 @@
       // 8. Попап: подарок, слово дня, фраза
       saveWord(); renderPhrase();
       reward.hidden = false;
-      openGift();
+      openGift(gift.getBoundingClientRect());
     } catch (e) { if (e !== 'stop') console.error(e); }
   }
 
@@ -409,10 +433,25 @@
     if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
     else { c.removeAttribute('download'); c.target = '_blank'; c.rel = 'noopener'; }
   }
-  function openGift() {
+  // from — прямоугольник подарка: окно с призом вырастает из него
+  const card = modal.querySelector('.modal-card');
+  function openGift(from) {
     fillGift(); renderPhrase(); lastFocus = document.activeElement;
     modal.hidden = false; bell(1046.5, 0, .04);
-    requestAnimationFrame(() => requestAnimationFrame(() => { modal.classList.add('in'); $('giftCta').focus({ preventScroll: true }); }));
+    if (from && from.width && !reduce) {
+      const cr = card.getBoundingClientRect();
+      const dx = from.left + from.width / 2 - (cr.left + cr.width / 2), dy = from.top + from.height * .3 - (cr.top + cr.height / 2);
+      card.style.transition = 'none';
+      card.style.transform = `translate(${dx}px, ${dy}px) scale(.06) rotate(-6deg)`;
+      card.style.opacity = '0';
+      card.getBoundingClientRect();
+      card.style.transition = 'transform .85s cubic-bezier(.2, 1.2, .3, 1), opacity .3s ease-out';
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      modal.classList.add('in'); card.style.transform = ''; card.style.opacity = '';
+      $('giftCta').focus({ preventScroll: true });
+      setTimeout(() => { card.style.transition = ''; }, 900);
+    }));
   }
   function closeGift() {
     modal.classList.remove('in');
@@ -421,7 +460,7 @@
   }
   modal.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeGift));
   addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeGift(); });
-  $('reopenGift').addEventListener('click', openGift);
+  $('reopenGift').addEventListener('click', () => openGift());
 
   // ── Слова: запоминаются в браузере человека (localStorage) ──
   const KEY = 'advent-nutcracker-2026-words';
