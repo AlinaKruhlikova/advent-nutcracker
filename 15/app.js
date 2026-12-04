@@ -1,4 +1,4 @@
-﻿// Адвент «Щелкунчик» — окно 15 декабря «Щелкунчик для Мари».
+// Адвент «Щелкунчик» — окно 15 декабря «Щелкунчик для Мари».
 // Логика: Мари входит и кланяется → под ёлкой три коробки → человек выбирает любую (в каждой Щелкунчик) →
 // Мари открывает её копытцем, игрушка поднимается из коробки → Мари колдует орех к Щелкунчику →
 // нажать на Щелкунчика: «щёлк», орех раскалывается, внутри свет → попап.
@@ -246,10 +246,27 @@
   boxHits.forEach((h, i) => h.addEventListener('click', () => { if (pickResolve) { const r = pickResolve; pickResolve = null; r(i); } }));
   toyHit.addEventListener('click', () => { if (toyResolve) { const r = toyResolve; toyResolve = null; r(); } });
 
+  // ── Маленькое чудо из коробки (у каждой своё) ──
+  function surprise(i, x, y) {
+    const K = [['★', '#FFD86B', 'звёзды'], ['❄', '#F4FAFF', 'снег'], ['♪', '#FFE3A3', 'ноты']][i];
+    if (i === 2) [659.25, 783.99, 987.77, 1174.66, 987.77, 1318.5].forEach((f, j) => tone(f, .5, .03, 'triangle', j * .16));
+    else if (i === 1) [2093, 2349.3, 2637, 3136].forEach((f, j) => tone(f, .7, .015, 'sine', j * .12));
+    else [1046.5, 1567.98, 2093].forEach((f, j) => bell(f, j * .1, .03));
+    for (let k = 0; k < 14; k++) {
+      const e = document.createElement('span'); e.className = 'boxmagic'; e.textContent = K[0]; e.style.color = K[1]; world.appendChild(e);
+      const dx = (Math.random() - .5) * giftW * 3, up = H * (.12 + Math.random() * .22), sz = .7 + Math.random() * .9;
+      e.animate([
+        { transform: `translate(${x}px, ${y}px) scale(.3) rotate(0deg)`, opacity: 0 },
+        { transform: `translate(${x + dx * .5}px, ${y - up * .6}px) scale(${sz}) rotate(${(Math.random() - .5) * 90}deg)`, opacity: 1, offset: .35 },
+        { transform: `translate(${x + dx}px, ${y - up}px) scale(${sz * .8}) rotate(${(Math.random() - .5) * 180}deg)`, opacity: 0 }
+      ], { duration: reduce ? 200 : 1500 + Math.random() * 700, delay: k * 50, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'both' }).onfinish = () => e.remove();
+    }
+  }
   // ── Сброс ──
   let seenProgramme = false;
   const startPressed = new Promise(res => $('startBtn').addEventListener('click', res, { once: true }));
   function reset() {
+    stage.classList.remove('open'); stage.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('instant')));
     run++;
     stage.classList.remove('shown');
     Object.assign(s, { x: X.start(), y: 0, tilt: 0, head: 0, wag: 0, face: -1, gait: 0, phase: 0, bow: 0, reach: 0, alpha: 0 });
@@ -260,6 +277,7 @@
     nut.classList.remove('cracked');
     placeBoxes(); placeToy(); placeNut();
     reward.hidden = true; hideHint();
+    world.querySelectorAll('.goldnut, .boxmagic').forEach(n => n.remove());
     $('giftModal').classList.remove('in'); $('giftModal').hidden = true;
     pickResolve = toyResolve = null;
   }
@@ -282,6 +300,11 @@
       stage.classList.add('shown');
       const r = stage.getBoundingClientRect();
       if (r.bottom > innerHeight || r.top < 0) stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      // занавес раскрывается — каждое окно начинается как сцена
+      await wait(400, t);
+      stage.classList.add('open');
+      [392, 523.25, 659.25, 783.99].forEach((f, i) => bell(f, i * .2, .035));
+      await wait(1700, t);
       await wait(900, t);
       s.alpha = 1; bell(392, 0, .05);
       await walkTo(X.goat(), 2800, t);
@@ -307,7 +330,7 @@
       await wait(500, t);
       await to({ reach: 0, head: 4 }, 600, t);
 
-      // 3. Выбрать коробку — в любой Щелкунчик
+      // 3. Выбрать коробку — Щелкунчик окажется в выбранной, а у каждой коробки своё чудо
       showHint('Выбери любую коробку', boxX(1), H - floorY - giftH * 1.9);
       const pick = await new Promise(res => { pickResolve = res; boxHits.forEach(b => { b.hidden = false; }); placeBoxes(); });
       hideHint(); boxHits.forEach(b => { b.hidden = true; });
@@ -329,7 +352,9 @@
       await wait(420, t);
       bimg.src = 'assets/gift_open.webp';
       [783.99, 987.77, 1174.66].forEach((f, i) => bell(f, i * .14, .05));
-
+      // у каждой коробки своё маленькое чудо: красная — звёзды, зелёная — снежинки, синяя — музыкальная шкатулка
+      surprise(pick, gx, H - floorY - giftH * 0.9);
+      await wait(1300, t);
       // 4. Щелкунчик поднимается из коробки и встаёт на пол слева от неё
       toyState.on = true; toyState.busy = true;
       Object.assign(toyState, { x: gx, lift: giftH * 0.55, scale: 0.15, alpha: 0 }); placeToy();
@@ -369,15 +394,28 @@
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bell(f, i * .12, .05));
       s.wag = 1;
       await wait(500, t);
-      await tween(700, p => { nutState.fall = p; nutState.alpha = 1 - Math.max(0, p - 0.6) / 0.4; placeNut(); }, t, x => x * x);
+      // из ореха поднимается золотое ядрышко — как орех Кракатук из сказки — и раскрывается подарком
+      const gn = document.createElement('span'); gn.className = 'goldnut'; world.appendChild(gn);
+      const gx0 = nutState.x, gy0 = nutState.y, gy1 = Math.max(H * .22, gy0 - H * .2);
+      tween(700, p => { nutState.fall = p; nutState.alpha = 1 - Math.max(0, p - 0.6) / 0.4; placeNut(); }, t, x => x * x).catch(() => {});
+      [1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => tone(f, .9, .025, 'sine', i * .15));
+      let lb = 0;
+      await tween(1500, p => {
+        const sz = nutW * (0.5 + 1.1 * p);
+        Object.assign(gn.style, { width: sz + 'px', height: sz * 1.1 + 'px', transform: `translate(${gx0 - sz / 2}px, ${gy0 + (gy1 - gy0) * p - sz * .55}px) rotate(${p * 360}deg)`, opacity: Math.min(1, p * 4) });
+        if (p - lb > .1) { lb = p; burst(gx0, gy0 + (gy1 - gy0) * p, 4, 40); }
+      }, t, easeOut);
       toyState.busy = false;
-      await wait(400, t);
+      s.wag = 1;
+      await wait(500, t);
+      const gr = gn.getBoundingClientRect();
+      burst(gx0, gy1, 30, 110); [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => bell(f, i * .1, .05));
+      gn.animate([{ opacity: 1, filter: 'brightness(1)' }, { opacity: 0, filter: 'brightness(2.2)' }], { duration: 500, fill: 'forwards' }).onfinish = () => gn.remove();
       to({ wag: 0 }, 1500, t).catch(() => {});
-
       // 7. Попап: подарок, слово дня, фраза
       saveWord(); renderPhrase();
       reward.hidden = false;
-      openGift();
+      openGift(gr);
     } catch (e) { if (e !== 'stop') console.error(e); }
   }
 
@@ -407,10 +445,25 @@
     if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
     else { c.removeAttribute('download'); c.target = '_blank'; c.rel = 'noopener'; }
   }
-  function openGift() {
+  // from — прямоугольник подарка: окно с призом вырастает из него
+  const card = modal.querySelector('.modal-card');
+  function openGift(from) {
     fillGift(); renderPhrase(); lastFocus = document.activeElement;
     modal.hidden = false; bell(1046.5, 0, .04);
-    requestAnimationFrame(() => requestAnimationFrame(() => { modal.classList.add('in'); $('giftCta').focus({ preventScroll: true }); }));
+    if (from && from.width && !reduce) {
+      const cr = card.getBoundingClientRect();
+      const dx = from.left + from.width / 2 - (cr.left + cr.width / 2), dy = from.top + from.height * .3 - (cr.top + cr.height / 2);
+      card.style.transition = 'none';
+      card.style.transform = `translate(${dx}px, ${dy}px) scale(.06) rotate(-6deg)`;
+      card.style.opacity = '0';
+      card.getBoundingClientRect();
+      card.style.transition = 'transform .85s cubic-bezier(.2, 1.2, .3, 1), opacity .3s ease-out';
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      modal.classList.add('in'); card.style.transform = ''; card.style.opacity = '';
+      $('giftCta').focus({ preventScroll: true });
+      setTimeout(() => { card.style.transition = ''; }, 900);
+    }));
   }
   function closeGift() {
     modal.classList.remove('in');
@@ -419,7 +472,7 @@
   }
   modal.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeGift));
   addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeGift(); });
-  $('reopenGift').addEventListener('click', openGift);
+  $('reopenGift').addEventListener('click', () => openGift());
 
   // ── Слова: запоминаются в браузере человека (localStorage) ──
   const KEY = 'advent-nutcracker-2026-words';
