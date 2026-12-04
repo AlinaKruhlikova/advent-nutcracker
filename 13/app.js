@@ -20,6 +20,7 @@
   const gift = $('gift'), giftImg = $('giftImg'), giftHit = $('giftHit'), spot = $('spot');
   const cord = $('cord'), cordLine = $('cordLine'), tassel = $('tassel');
   const dark = $('dark'), candle = $('candle'), showMe = $('showMe');
+  const dusk = $('dusk'), cglows = $('cglows'), winsnow = $('winsnow'), wctx = winsnow.getContext('2d');
   const hint = $('hint'), reward = $('reward'), replayBtn = $('replay'), soundBtn = $('sound');
   ['ajar', 'open'].forEach(k => { const i = new Image(); i.src = `assets/gift_${k}.webp`; });
 
@@ -47,7 +48,7 @@
     giftH = Hs * (portrait() ? 0.15 : 0.18);
     giftW = giftH * (332 / 311);
     gift.style.width = giftW + 'px'; gift.style.height = giftH + 'px';
-    placeGift();
+    placeGift(); placeGlows();
   }
   // Где стоят герои (доля ширины сцены, центр)
   const X = {
@@ -56,6 +57,42 @@
     tree: () => variant === 'A' ? (portrait() ? 0.17 : 0.33) : (portrait() ? 0.14 : 0.19),
   };
 
+  // ── Огоньки дома: точки пламени на картинке гостиной 1150 × 766 (по порядку, как их зажигает огонёк) ──
+  const LIGHTS = [
+    [42, 380, 'c'], [107, 242, 'c'], [142, 128, 'c'], [230, 312, 'c'], [350, 338, 'c'], [306, 178, 'c'], [327, 175, 'c'], [261, 75, 'c'],
+    [207, 45, 'star'], [597, 262, 'c'], [624, 248, 'c'], [651, 262, 'c'], [880, 150, 'c'], [1126, 150, 'c'], [1050, 455, 'big'],
+  ];
+  const glowEls = LIGHTS.map(([, , k]) => { const g = document.createElement('span'); g.className = 'cglow' + (k === 'c' ? '' : ' ' + k); cglows.appendChild(g); return g; });
+  let imgMap = null;
+  function placeGlows() {
+    const bd = stage.querySelector('.backdrop'); if (!bd) return;
+    const op = getComputedStyle(bd).objectPosition.split(' ').map(v => parseFloat(v) / 100);
+    const sc = Math.max(W / 1150, H / 766), ox = (W - 1150 * sc) * (isNaN(op[0]) ? .5 : op[0]), oy = (H - 766 * sc) * (isNaN(op[1]) ? .5 : op[1]);
+    imgMap = (x, y) => ({ x: ox + x * sc, y: oy + y * sc });
+    LIGHTS.forEach(([x, y, k], i) => { const p = imgMap(x, y), d = (k === 'big' ? 190 : k === 'star' ? 120 : 46) * sc; Object.assign(glowEls[i].style, { left: p.x + 'px', top: p.y + 'px', width: d + 'px', height: d + 'px' }); });
+    // снег за окном: стекло 383…745 × 0…368
+    const a = imgMap(383, 0), b = imgMap(745, 368), dpr = Math.min(2, devicePixelRatio || 1);
+    Object.assign(winsnow.style, { left: a.x + 'px', top: a.y + 'px', width: b.x - a.x + 'px', height: b.y - a.y + 'px' });
+    winsnow.width = Math.max(1, Math.round((b.x - a.x) * dpr)); winsnow.height = Math.max(1, Math.round((b.y - a.y) * dpr)); wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const wflakes = Array.from({ length: 70 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.6, v: .04 + Math.random() * .07, ph: Math.random() * 6 }));
+  let winSnowOn = false, wLast = performance.now();
+  (function winLoop(now) {
+    const dt = Math.min(.05, (now - wLast) / 1000); wLast = now;
+    const w = winsnow.clientWidth, h = winsnow.clientHeight; wctx.clearRect(0, 0, w, h);
+    if (winSnowOn && !reduce) {
+      wctx.fillStyle = 'rgba(255, 255, 255, .8)';
+      for (const f of wflakes) { f.y += f.v * dt; f.ph += dt; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } wctx.beginPath(); wctx.arc((f.x + Math.sin(f.ph) * .01) * w, f.y * h, f.r, 0, 6.283); wctx.fill(); }
+    }
+    requestAnimationFrame(winLoop);
+  })(wLast);
+  // огонёк летит от свечи к точке
+  function ember(x0, y0, x1, y1, dur) {
+    const e = document.createElement('span'); e.className = 'ember'; stage.appendChild(e);
+    const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - H * .08;
+    const an = e.animate([{ transform: `translate(${x0}px, ${y0}px) scale(.6)` }, { transform: `translate(${mx}px, ${my}px) scale(1)`, offset: .5 }, { transform: `translate(${x1}px, ${y1}px) scale(.7)` }], { duration: reduce ? 150 : dur, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' });
+    return an.finished.then(() => e.remove());
+  }
   // ── Состояние козы: только плавные числа, кадр рисуется из них ──
   const s = { x: -0.3, y: 0, tilt: 0, head: 0, wag: 0, squash: 0, face: 1, gait: 0, phase: 0, bow: 0, reach: 0, alpha: 0 };
   const t0 = performance.now();
@@ -260,6 +297,7 @@
     giftHit.hidden = true; reward.hidden = true; showMe.hidden = true;
     $('giftModal').classList.remove('in'); $('giftModal').hidden = true;
     dark.classList.remove('off'); candle.classList.remove('off');
+    stage.classList.remove('dim'); dusk.style.opacity = ''; glowEls.forEach(g => g.classList.remove('on')); winSnowOn = false; stage.querySelectorAll('.ember').forEach(n => n.remove());
     openResolve = giftResolve = null; found = false;
   }
 
@@ -290,8 +328,32 @@
 
       // 2. Свет, занавес. Подарок уже стоит под ёлкой и поблёскивает
       swoosh();
+      const ex = candleX, ey = candleY;
       dark.classList.add('off'); candle.classList.add('off');
-      stage.classList.add('open', 'lit');
+      stage.classList.add('open', 'dim');
+      await wait(1500, t);
+      // огонёк со свечи зажигает дом: ёлка снизу вверх, звезда, канделябр, камин
+      const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 783.99, 880, 1046.5, 1174.66, 1318.5, 392];
+      // на телефоне часть комнаты за краем экрана: огонёк летит только к видимым огням, невидимые загораются без паузы
+      const seen = i => { const p = imgMap(LIGHTS[i][0], LIGHTS[i][1]); return p.x > 4 && p.x < W - 4; };
+      const first = LIGHTS.findIndex((_, i) => seen(i));
+      const p0 = imgMap(LIGHTS[first][0], LIGHTS[first][1]);
+      await ember(ex, ey, p0.x, p0.y, 900);
+      let prev = first;
+      for (let i = 0; i < LIGHTS.length; i++) {
+        if (!seen(i)) { glowEls[i].classList.add('on'); continue; }
+        if (i !== first && (i === 9 || i === 12 || i === 14 || i - prev > 3)) { const a = imgMap(LIGHTS[prev][0], LIGHTS[prev][1]), b = imgMap(LIGHTS[i][0], LIGHTS[i][1]); await ember(a.x, a.y, b.x, b.y, 650); }
+        prev = i;
+        glowEls[i].classList.add('on');
+        const k = LIGHTS[i][2];
+        if (k === 'star') { [1567.98, 2093, 2637].forEach((f, j) => bell(f, j * .08, .04)); }
+        else if (k === 'big') { tone(110, 1.2, .05, 'triangle', 0, 70); }
+        else bell(NOTES[i], 0, .035);
+        dusk.style.opacity = String(Math.max(.15, 1 - (i + 1) / LIGHTS.length));
+        await wait(k === 'star' ? 600 : 230, t);
+      }
+      winSnowOn = true;
+      stage.classList.add('lit'); stage.classList.remove('dim'); dusk.style.opacity = '';
       giftX = X.tree() * W; giftLift = 0; placeGift();
       gift.hidden = false; gift.classList.add('hidden-under');
       const r = stage.getBoundingClientRect();
@@ -348,7 +410,7 @@
       // 9. Попап: что за подарок, от кого, как забрать. Слово дня сохраняется
       saveWord(); renderPhrase();
       reward.hidden = false;
-      openGift();
+      openGift(document.getElementById('gift')?.getBoundingClientRect());
     } catch (e) { if (e !== 'stop') console.error(e); }
   }
 
@@ -379,10 +441,25 @@
     if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
     else { c.removeAttribute('download'); c.target = '_blank'; c.rel = 'noopener'; }
   }
-  function openGift() {
+  // from — прямоугольник подарка: окно с призом вырастает из него
+  const card = modal.querySelector('.modal-card');
+  function openGift(from) {
     fillGift(); renderPhrase(); lastFocus = document.activeElement;
     modal.hidden = false; bell(1046.5, 0, .04);
-    requestAnimationFrame(() => requestAnimationFrame(() => { modal.classList.add('in'); $('giftCta').focus({ preventScroll: true }); }));
+    if (from && from.width && !reduce) {
+      const cr = card.getBoundingClientRect();
+      const dx = from.left + from.width / 2 - (cr.left + cr.width / 2), dy = from.top + from.height * .3 - (cr.top + cr.height / 2);
+      card.style.transition = 'none';
+      card.style.transform = `translate(${dx}px, ${dy}px) scale(.06) rotate(-6deg)`;
+      card.style.opacity = '0';
+      card.getBoundingClientRect();
+      card.style.transition = 'transform .85s cubic-bezier(.2, 1.2, .3, 1), opacity .3s ease-out';
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      modal.classList.add('in'); card.style.transform = ''; card.style.opacity = '';
+      $('giftCta').focus({ preventScroll: true });
+      setTimeout(() => { card.style.transition = ''; }, 900);
+    }));
   }
   function closeGift() {
     modal.classList.remove('in');
@@ -391,7 +468,7 @@
   }
   modal.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeGift));
   addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeGift(); });
-  $('reopenGift').addEventListener('click', openGift);
+  $('reopenGift').addEventListener('click', () => openGift());
 
   // ── Слова: запоминаются в браузере человека (localStorage) ──
   const KEY = 'advent-nutcracker-2026-words';
