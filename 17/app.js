@@ -228,9 +228,9 @@
   });
 
   // ── Искры ──
-  function burst(x, y, n = 18, spread = 80) {
+  function burst(x, y, n = 18, spread = 80, kind = '') {
     for (let i = 0; i < n; i++) {
-      const sp = document.createElement('span'); sp.className = 'spark'; world.appendChild(sp);
+      const sp = document.createElement('span'); sp.className = 'spark' + (kind ? ' ' + kind : ''); world.appendChild(sp);
       const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * spread;
       sp.animate([
         { transform: `translate(${x}px, ${y}px) scale(.4)`, opacity: 1 },
@@ -266,6 +266,41 @@
     }
   }
 
+  // ── Салют игрушечного войска: точки на картинке комнаты 1150 × 766 ──
+  const ROOMPT = (x, y) => ({ x: roomL + x * sc, y: y * sc });
+  const CONF = ['#E8B04A', '#F6DC93', '#B5333A', '#FFFFFF', '#2E4A7A'];
+  function confetti(x, y, dirX, n = 26) {
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('span'); c.className = 'confetti'; c.style.background = CONF[i % CONF.length]; world.appendChild(c);
+      const vx = dirX * (60 + Math.random() * 200) + (Math.random() - .5) * 60, up = H * (.18 + Math.random() * .25), fall = H * (.25 + Math.random() * .3);
+      const r0 = Math.random() * 360, r1 = r0 + (Math.random() - .5) * 900;
+      c.animate([
+        { transform: `translate(${x}px, ${y}px) rotate(${r0}deg) scale(.6)`, opacity: 1 },
+        { transform: `translate(${x + vx * .6}px, ${y - up}px) rotate(${(r0 + r1) / 2}deg) scale(1)`, opacity: 1, offset: .35 },
+        { transform: `translate(${x + vx}px, ${y - up + fall}px) rotate(${r1}deg) scale(.9)`, opacity: 0 }
+      ], { duration: reduce ? 200 : 1800 + Math.random() * 900, delay: i * 15, easing: 'cubic-bezier(.2,.6,.4,1)', fill: 'both' }).onfinish = () => c.remove();
+    }
+  }
+  function boom(when = 0) { noise(.5, .12, 400, 80, when, .7, 'lowpass'); tone(70, .4, .08, 'sine', when, 40); }
+  function rocket(x0, y0, x1, y1, delay) {
+    setTimeout(() => {
+      const r = document.createElement('span'); r.className = 'spark'; world.appendChild(r);
+      noise(.6, .03, 1200, 5000, 0, 2);
+      r.animate([{ transform: `translate(${x0}px, ${y0}px)` }, { transform: `translate(${x1}px, ${y1}px)` }], { duration: reduce ? 100 : 700, easing: 'cubic-bezier(.3,.6,.5,1)', fill: 'forwards' }).onfinish = () => {
+        r.remove(); burst(x1, y1, 22, 90); confetti(x1, y1, 0, 10);
+        [1567.98, 2093, 2637].forEach((f, i) => tone(f * (0.97 + Math.random() * .06), .6, .02, 'sine', i * .05));
+      };
+    }, reduce ? 0 : delay);
+  }
+  function salute() {
+    roll(8, .1);
+    const L = ROOMPT(298, 418), R = ROOMPT(880, 432);
+    [[L, 1, 0], [R, -1, 280]].forEach(([p, d, dl]) => setTimeout(() => {
+      boom(); burst(p.x, p.y, 8, 30, 'smoke'); confetti(p.x, p.y, d);
+    }, reduce ? 0 : 250 + dl));
+    const rk = ROOMPT(300, 345);
+    rocket(rk.x, rk.y, W * .32, H * .16, 800); rocket(rk.x, rk.y, W * .62, H * .12, 1150);
+  }
   // ── Удар: взмах пальцем / мышью к королю, нажатие, Enter или стрелка вправо ──
   let strikeResolve = null, idleTimer = null, drag = null, autoHelp = false;
   function nudge() { clearTimeout(idleTimer); idleTimer = setTimeout(() => { if (strikeResolve) showMe.hidden = false; }, 9000); }
@@ -288,12 +323,13 @@
   let seenProgramme = false;
   const startPressed = new Promise(res => $('startBtn').addEventListener('click', res, { once: true }));
   function reset() {
+    stage.classList.remove('open'); stage.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('instant')));
     run++; clearTimeout(idleTimer);
     stage.classList.remove('shown'); stage.style.touchAction = '';
     king.s = fresh(1.3, -1); nc.s = fresh(-0.3, 1);
     gift.hidden = true; gift.classList.remove('opened', 'guarded'); giftImg.src = 'assets/gift_closed.webp'; giftScale = 1; giftLift = 0; giftHit.hidden = true;
     giftHome = true; giftX = X.gift() * W; placeGift();
-    world.querySelectorAll('.spark, .star, .clash, .sword-fly').forEach(n => n.remove());
+    world.querySelectorAll('.spark, .star, .clash, .sword-fly, .confetti').forEach(n => n.remove());
     flash.style.opacity = 0; showMe.hidden = true; autoHelp = false;
     reward.hidden = true; hideHint();
     $('giftModal').classList.remove('in'); $('giftModal').hidden = true;
@@ -318,6 +354,11 @@
       stage.classList.add('shown');
       const r = stage.getBoundingClientRect();
       if (r.bottom > innerHeight || r.top < 0) stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+      // занавес раскрывается — каждое окно начинается как сцена
+      await wait(400, t);
+      stage.classList.add('open');
+      [392, 523.25, 659.25, 783.99].forEach((f, i) => bell(f, i * .2, .035));
+      await wait(1700, t);
       gift.hidden = false; gift.classList.add('guarded');
       await wait(1000, t);
 
@@ -387,6 +428,7 @@
         await to(nc, { wob: 0, sw: -40 }, 400, t);
         await wait(900, t);
         thud(); burst(landX - len * 0.45, landY, 10, 40);
+        salute();   // игрушечное войско празднует победу: пушки бьют конфетти, ракеты — салютом
         await wait(600, t);
       }
       stage.style.touchAction = ''; clearTimeout(idleTimer); showMe.hidden = true;
@@ -450,7 +492,7 @@
       // 11. Попап: подарок, слово дня, фраза
       saveWord(); renderPhrase();
       reward.hidden = false;
-      openGift();
+      openGift(document.getElementById('gift')?.getBoundingClientRect());
     } catch (e) { if (e !== 'stop') console.error(e); }
   }
 
@@ -480,10 +522,25 @@
     if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
     else { c.removeAttribute('download'); c.target = '_blank'; c.rel = 'noopener'; }
   }
-  function openGift() {
+  // from — прямоугольник подарка: окно с призом вырастает из него
+  const card = modal.querySelector('.modal-card');
+  function openGift(from) {
     fillGift(); renderPhrase(); lastFocus = document.activeElement;
     modal.hidden = false; bell(1046.5, 0, .04);
-    requestAnimationFrame(() => requestAnimationFrame(() => { modal.classList.add('in'); $('giftCta').focus({ preventScroll: true }); }));
+    if (from && from.width && !reduce) {
+      const cr = card.getBoundingClientRect();
+      const dx = from.left + from.width / 2 - (cr.left + cr.width / 2), dy = from.top + from.height * .3 - (cr.top + cr.height / 2);
+      card.style.transition = 'none';
+      card.style.transform = `translate(${dx}px, ${dy}px) scale(.06) rotate(-6deg)`;
+      card.style.opacity = '0';
+      card.getBoundingClientRect();
+      card.style.transition = 'transform .85s cubic-bezier(.2, 1.2, .3, 1), opacity .3s ease-out';
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      modal.classList.add('in'); card.style.transform = ''; card.style.opacity = '';
+      $('giftCta').focus({ preventScroll: true });
+      setTimeout(() => { card.style.transition = ''; }, 900);
+    }));
   }
   function closeGift() {
     modal.classList.remove('in');
@@ -492,7 +549,7 @@
   }
   modal.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeGift));
   addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) closeGift(); });
-  $('reopenGift').addEventListener('click', openGift);
+  $('reopenGift').addEventListener('click', () => openGift());
 
   // ── Слова: запоминаются в браузере человека (localStorage) ──
   const KEY = 'advent-nutcracker-2026-words';

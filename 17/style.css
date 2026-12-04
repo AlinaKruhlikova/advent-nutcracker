@@ -550,3 +550,9 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 @keyframes guard-glint { 50% { opacity: .9; transform: translate(-50%, -50%) scale(.8); } }
 @media (prefers-reduced-motion: reduce) { .gift.guarded .glow { animation: none; } }
 .star { position: absolute; left: -9px; top: -9px; z-index: 9; width: 18px; height: 18px; pointer-events: none; background: #FFD86B; clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); filter: drop-shadow(0 0 4px rgba(255, 210, 120, .9)); }
+/* занавес над сценой */
+.curtain { z-index: 6; pointer-events: none; }
+
+/* ── Правка 04.12: салют игрушечного войска ── */
+.confetti { position: absolute; left: -4px; top: -6px; z-index: 7; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; }
+.spark.smoke { width: 18px; height: 18px; background: rgba(235, 230, 220, .75); box-shadow: 0 0 12px 6px rgba(235, 230, 220, .35); }
