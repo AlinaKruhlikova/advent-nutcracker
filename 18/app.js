@@ -525,11 +525,13 @@
   const DAY = {
     date: 18, word: 'вечер',
     gift: {
-      title: 'Подарок дня: обои «Принц в зимнем лесу»', lead: 'Чары разбиты, Щелкунчик стал Принцем. Обои на заставку телефона.', how: 'и поставь на заставку телефона',
-      art: 'assets/wallpaper_thumb.jpg', artAlt: 'Обои: Принц в зимнем лесу под северным сиянием',
-      cta: { text: 'Скачать обои', href: 'assets/wallpaper.jpg', download: 'Обои — Принц в зимнем лесу.jpg' },
+      // Окно Карины (07.12). [УТОЧНИТЬ у Карины: маникюр в подарок всем, кто пришлёт слово, или первым N / новым клиентам] — до ответа не публиковать
+      title: 'Подарок дня: гигиенический маникюр', lead: 'Гигиенический маникюр у Карины в подарок. Действует до 31 января 2027.', how: 'и пришли ей слово дня',
+      // [КАРТИНКА] пока временно обои окна; заменить картинкой подарка Карины
+      art: 'assets/wallpaper_thumb.jpg', artAlt: 'Подарок дня: маникюр у Карины',
+      cta: { text: 'Написать Карине', href: 'https://vk.ru/rina.nogti' },
     },
-    from: { name: 'Алины Кругликовой', initials: 'АК', role: 'Делаю сайты и оформление ВК', link: 'https://vk.ru/club226666043', linkText: 'Посмотреть мои работы' },
+    from: { name: 'Карины', initials: 'К', role: 'Маникюр и педикюр в Мурманске', link: 'https://vk.ru/rina.nogti', linkText: 'Посмотреть работы' },
   };
 
   // ── Попап подарка ──
@@ -541,6 +543,7 @@
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
     $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
+    $('fromLink').hidden = f.link === g.cta.href;   // кнопка действия уже ведёт туда же — вторую не показываем
     $('giftHow').textContent = g.how || '';
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
     if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
