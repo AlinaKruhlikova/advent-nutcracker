@@ -95,41 +95,44 @@
   const castPos = [];
   let kEnd = .82, fxEnd = 0, fyEnd = 0, giftSlot = null;
   // Телефон: в один ряд восемь фигур выходят мелкими — ставим два ряда с перспективой зала.
-  // Передний (ниже, крупнее): Коза, Мари, Фея, Принц, подарок. Задний (дальше по полу, меньше): Дроссельмейер, Снежинка | над Феей просвет | Щелкунчик, Мышиный король.
-  // Задний ряд стоит выше голов переднего — никто никого не закрывает.
+  // Передний (ниже, крупнее): Мари, Фея, Принц, подарок. Задний (дальше по полу, меньше): Коза, Дроссельмейер, Снежинка | над Феей просвет | Щелкунчик, Мышиный король.
+  // Задний ряд стоит выше голов переднего — никто никого не закрывает. Размер — наибольший, при котором оба ряда влезают по ширине и высоте.
   function layoutPhone(ratio, fRatio) {
-    const gap = 6, giftR = .3, S_FRONT = .78, S_KOZA = .66, S_BACK = .6;
+    const gap = 6, giftR = .3, S_FRONT = .8, S_BACK = .56, CENTER = fRatio * .45;
+    const BACK_L = [14, 19, 13], BACK_R = [16, 17];
     const s0 = stage.getBoundingClientRect(), d = desk.getBoundingClientRect();
-    const top = (d.height ? d.bottom - s0.top : H * .45) + 60;  // под книжкой — место для подсказки
-    const yF = H * .955;
-    const wUnit = fRatio + ratio(15) * S_FRONT + ratio(18) * S_FRONT + ratio(13) * S_KOZA + giftR;
-    const hd = Math.min(L.hm * .82, (W - 16 - gap * 5) / wUnit, (yF - top - 6) / (.88 + S_BACK));
-    const yB = yF - .88 * hd - 6;
-    const leftW = (ratio(15) * S_FRONT + ratio(13) * S_KOZA) * hd + gap * 2, rightW = (ratio(18) * S_FRONT + giftR) * hd + gap * 2;
-    const fx = L.cx + (leftW - rightW) / 2;
+    const top = (d.height ? d.bottom - s0.top : H * .45) + 58;  // под книжкой — место для подсказки
+    const yF = H * .96;
+    const sum = list => list.reduce((s, x) => s + ratio(x), 0);
+    const frontU = fRatio + (ratio(15) + ratio(18)) * S_FRONT + giftR;
+    const backU = (sum(BACK_L) + sum(BACK_R)) * S_BACK + CENTER;
+    const hd = Math.min(L.hm * .95, (W - 12 - gap * 4) / frontU, (W - 12 - gap * 6) / backU, (yF - top - 4) / (.88 + S_BACK));
+    const yB = yF - .88 * hd - 4;
+    const leftW = ratio(15) * S_FRONT * hd + gap, rightW = (ratio(18) * S_FRONT + giftR) * hd + gap * 2;
+    const fx = clamp(L.cx + (leftW - rightW) / 2, 6 + leftW + fRatio * hd / 2, W - 6 - rightW - fRatio * hd / 2);
     kEnd = hd / L.hm; fxEnd = fx - L.cx; fyEnd = yF - L.cy;
-    let n = 0;
-    const row = (list, dir, y, from) => {
+    const row = (list, dir, y, from, s) => {
       let x = from;
-      list.forEach(([dd, s]) => {
+      list.forEach(dd => {
         const h = hd * s, w = ratio(dd) * h;
-        castPos.push({ d: dd, x: x + dir * w / 2, y, h, w, n: n++, flip: dir > 0 ? -1 : 1 });
+        castPos.push({ d: dd, x: x + dir * w / 2, y, h, w, n: 0, flip: dir > 0 ? -1 : 1 });
         x += dir * (w + gap);
       });
       return x;
     };
-    // задний ряд — первым (рисуется позади)
+    // задний ряд — первым (рисуется позади); его центрируем по сцене, просвет — над Феей
+    const bl = sum(BACK_L) * S_BACK * hd + gap * 3, br = sum(BACK_R) * S_BACK * hd + gap * 2, c = CENTER * hd / 2;
+    const bx = clamp(fx, 6 + bl + c, W - 6 - br - c);
+    row(BACK_L, -1, yB, bx - c, S_BACK);
+    row(BACK_R, 1, yB, bx + c, S_BACK);
     const half = fRatio * hd / 2 + gap;
-    row([[14, S_BACK], [19, S_BACK]], -1, yB, fx - half);
-    row([[16, S_BACK], [17, S_BACK]], 1, yB, fx + half);
-    row([[15, S_FRONT], [13, S_KOZA]], -1, yF, fx - half);
-    const xr = row([[18, S_FRONT]], 1, yF, fx + half);
+    row([15], -1, yF, fx - half, S_FRONT);
+    const xr = row([18], 1, yF, fx + half, S_FRONT);
     giftSlot = { x: xr + giftR * hd / 2, y: yF, w: giftR * hd };
     // порядок выхода: передний ряд от Феи, потом задний
-    const order = [15, 18, 13, 14, 16, 19, 17];
+    const order = [15, 18, 14, 16, 19, 17, 13];
     castPos.forEach(p => { p.n = order.indexOf(p.d); });
-  }
-  function layoutCast() {
+  }  function layoutCast() {
     castPos.length = 0;
     const ratio = d => { const im = IM['g' + d]; return okImg(im) ? im.naturalWidth / im.naturalHeight : .45; };
     const fm = META.fa_3, fRatio = (fm.h / fm.ref) * (fm.w / fm.h); // ширина Феи в реверансе на единицу роста
@@ -196,7 +199,28 @@
 
   // ── Звук (синтез в браузере) ──
   let ac = null, muted = false;
-  function audio() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+  // Звук на айфоне (08.12): 1) просим режим «воспроизведение», как у музыки, — иначе iOS глушит звук при включённом переключателе «Бесшумно»;
+  // 2) после сворачивания, звонка или перехода в ВК iOS ставит звук на паузу — будим его при следующем касании и при возвращении на страницу.
+  function silentWav() {
+    const n = 800, b = new ArrayBuffer(44 + n), v = new DataView(b), s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    s(0, 'RIFF'); v.setUint32(4, 36 + n, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  }
+  function wakeAudio() { if (ac && ac.state !== 'running') { try { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } catch {} } }
+  function audio() {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+      try { const el = new Audio(silentWav()); el.setAttribute('playsinline', ''); el.setAttribute('x-webkit-airplay', 'deny'); const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch {}
+      ['touchend', 'click', 'keydown'].forEach(e => addEventListener(e, wakeAudio, { passive: true }));
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) wakeAudio(); });
+      addEventListener('pageshow', wakeAudio);
+    }
+    wakeAudio();
+    return ac;
+  }
   function tone(freq, dur, vol, type = 'sine', when = 0) {
     if (muted || !ac) return; const a = ac; const t = a.currentTime + when;
     const o = a.createOscillator(), g = a.createGain();
