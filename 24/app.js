@@ -95,21 +95,25 @@
   const castPos = [];
   let kEnd = .82, fxEnd = 0, fyEnd = 0, giftSlot = null;
   // Телефон: в один ряд восемь фигур выходят мелкими — ставим два ряда с перспективой зала.
-  // Передний (ниже, крупнее): Мари, Фея, Принц, подарок. Задний (дальше по полу, меньше): Коза, Дроссельмейер, Снежинка | над Феей просвет | Щелкунчик, Мышиный король.
-  // Задний ряд стоит выше голов переднего — никто никого не закрывает. Размер — наибольший, при котором оба ряда влезают по ширине и высоте.
+  // Передний (ниже, крупнее): Мари, Фея, Принц. Задний (дальше по полу, меньше): Коза, Дроссельмейер, Снежинка | над Феей просвет | Щелкунчик, Мышиный король, подарок.
+  // Задний ряд стоит выше голов переднего — никто никого не закрывает. Передний ряд увеличен на 20 % (Алина 08.12), задний подстраивается по ширине.
   function layoutPhone(ratio, fRatio) {
-    const gap = 6, giftR = .3, S_FRONT = .8, S_BACK = .56, CENTER = fRatio * .45;
+    const gap = 6, giftR = .3, S_FRONT = .8, CENTER = fRatio * .45;
     const BACK_L = [14, 19, 13], BACK_R = [16, 17];
     const s0 = stage.getBoundingClientRect(), d = desk.getBoundingClientRect();
     const top = (d.height ? d.bottom - s0.top : H * .45) + 58;  // под книжкой — место для подсказки
-    const yF = H * .96;
-    const sum = list => list.reduce((s, x) => s + ratio(x), 0);
-    const frontU = fRatio + (ratio(15) + ratio(18)) * S_FRONT + giftR;
-    const backU = (sum(BACK_L) + sum(BACK_R)) * S_BACK + CENTER;
-    const hd = Math.min(L.hm * .95, (W - 12 - gap * 4) / frontU, (W - 12 - gap * 6) / backU, (yF - top - 4) / (.88 + S_BACK));
+    const yF = H * .96, room = yF - top - 4;
+    const sum = list => list.reduce((s, x) => s + ratio(x), 0), sumBack = sum(BACK_L) + sum(BACK_R);
+    // прежний размер (подарок в переднем ряду) — от него +20 %
+    const hd0 = Math.min(L.hm * .95, (W - 12 - gap * 4) / (fRatio + (ratio(15) + ratio(18)) * S_FRONT + giftR), (W - 12 - gap * 6) / (sumBack * .56 + CENTER), room / (.88 + .56));
+    let hd = Math.min(hd0 * 1.2, L.hm * .95, (W - 12 - gap * 2) / (fRatio + (ratio(15) + ratio(18)) * S_FRONT));
+    const backScale = h => clamp(((W - 12 - gap * 7) / h - CENTER - giftR * .7) / (sumBack + giftR * .7 / .56 * 0), .3, .56);
+    let sb = backScale(hd);
+    if ((.88 + sb) * hd > room) { hd = room / (.88 + sb); sb = backScale(hd); }
+    const giftW = giftR * .7 * hd;
     const yB = yF - .88 * hd - 4;
-    const leftW = ratio(15) * S_FRONT * hd + gap, rightW = (ratio(18) * S_FRONT + giftR) * hd + gap * 2;
-    const fx = clamp(L.cx + (leftW - rightW) / 2, 6 + leftW + fRatio * hd / 2, W - 6 - rightW - fRatio * hd / 2);
+    const leftW = ratio(15) * S_FRONT * hd + gap, rightW = ratio(18) * S_FRONT * hd + gap;
+    const fx = L.cx + (leftW - rightW) / 2;
     kEnd = hd / L.hm; fxEnd = fx - L.cx; fyEnd = yF - L.cy;
     const row = (list, dir, y, from, s) => {
       let x = from;
@@ -120,15 +124,15 @@
       });
       return x;
     };
-    // задний ряд — первым (рисуется позади); его центрируем по сцене, просвет — над Феей
-    const bl = sum(BACK_L) * S_BACK * hd + gap * 3, br = sum(BACK_R) * S_BACK * hd + gap * 2, c = CENTER * hd / 2;
+    // задний ряд — первым (рисуется позади); центрируем по сцене, просвет — над Феей
+    const bl = sum(BACK_L) * sb * hd + gap * 3, br = sum(BACK_R) * sb * hd + giftW + gap * 3, c = CENTER * hd / 2;
     const bx = clamp(fx, 6 + bl + c, W - 6 - br - c);
-    row(BACK_L, -1, yB, bx - c, S_BACK);
-    row(BACK_R, 1, yB, bx + c, S_BACK);
+    row(BACK_L, -1, yB, bx - c, sb);
+    const xb = row(BACK_R, 1, yB, bx + c, sb);
     const half = fRatio * hd / 2 + gap;
     row([15], -1, yF, fx - half, S_FRONT);
-    const xr = row([18], 1, yF, fx + half, S_FRONT);
-    giftSlot = { x: xr + giftR * hd / 2, y: yF, w: giftR * hd };
+    row([18], 1, yF, fx + half, S_FRONT);
+    giftSlot = { x: xb + giftW / 2, y: yB, w: giftW };
     // порядок выхода: передний ряд от Феи, потом задний
     const order = [15, 18, 14, 16, 19, 17, 13];
     castPos.forEach(p => { p.n = order.indexOf(p.d); });
