@@ -93,11 +93,48 @@
   const SIDE_R = [18, 16, 17];       // Принц, Щелкунчик, Мышиный король
   const STEP = [.78, .7, .62, .55];  // рост героя от роста Феи (в реверансе она сама .88), от центра к краю
   const castPos = [];
-  let kEnd = .82, fxEnd = 0, giftSlot = null;
+  let kEnd = .82, fxEnd = 0, fyEnd = 0, giftSlot = null;
+  // Телефон: в один ряд восемь фигур выходят мелкими — ставим два ряда с перспективой зала.
+  // Передний (ниже, крупнее): Коза, Мари, Фея, Принц, подарок. Задний (дальше по полу, меньше): Дроссельмейер, Снежинка | над Феей просвет | Щелкунчик, Мышиный король.
+  // Задний ряд стоит выше голов переднего — никто никого не закрывает.
+  function layoutPhone(ratio, fRatio) {
+    const gap = 6, giftR = .3, S_FRONT = .78, S_KOZA = .66, S_BACK = .6;
+    const s0 = stage.getBoundingClientRect(), d = desk.getBoundingClientRect();
+    const top = (d.height ? d.bottom - s0.top : H * .45) + 60;  // под книжкой — место для подсказки
+    const yF = H * .955;
+    const wUnit = fRatio + ratio(15) * S_FRONT + ratio(18) * S_FRONT + ratio(13) * S_KOZA + giftR;
+    const hd = Math.min(L.hm * .82, (W - 16 - gap * 5) / wUnit, (yF - top - 6) / (.88 + S_BACK));
+    const yB = yF - .88 * hd - 6;
+    const leftW = (ratio(15) * S_FRONT + ratio(13) * S_KOZA) * hd + gap * 2, rightW = (ratio(18) * S_FRONT + giftR) * hd + gap * 2;
+    const fx = L.cx + (leftW - rightW) / 2;
+    kEnd = hd / L.hm; fxEnd = fx - L.cx; fyEnd = yF - L.cy;
+    let n = 0;
+    const row = (list, dir, y, from) => {
+      let x = from;
+      list.forEach(([dd, s]) => {
+        const h = hd * s, w = ratio(dd) * h;
+        castPos.push({ d: dd, x: x + dir * w / 2, y, h, w, n: n++, flip: dir > 0 ? -1 : 1 });
+        x += dir * (w + gap);
+      });
+      return x;
+    };
+    // задний ряд — первым (рисуется позади)
+    const half = fRatio * hd / 2 + gap;
+    row([[14, S_BACK], [19, S_BACK]], -1, yB, fx - half);
+    row([[16, S_BACK], [17, S_BACK]], 1, yB, fx + half);
+    row([[15, S_FRONT], [13, S_KOZA]], -1, yF, fx - half);
+    const xr = row([[18, S_FRONT]], 1, yF, fx + half);
+    giftSlot = { x: xr + giftR * hd / 2, y: yF, w: giftR * hd };
+    // порядок выхода: передний ряд от Феи, потом задний
+    const order = [15, 18, 13, 14, 16, 19, 17];
+    castPos.forEach(p => { p.n = order.indexOf(p.d); });
+  }
   function layoutCast() {
     castPos.length = 0;
     const ratio = d => { const im = IM['g' + d]; return okImg(im) ? im.naturalWidth / im.naturalHeight : .45; };
     const fm = META.fa_3, fRatio = (fm.h / fm.ref) * (fm.w / fm.h); // ширина Феи в реверансе на единицу роста
+    if (portrait()) return layoutPhone(ratio, fRatio);
+    fyEnd = 0;
     const gap = portrait() ? 4 : 12;
     // сколько ширины ряд занимает на единицу роста Феи: слева герои, справа герои и подарок
     const side = list => list.reduce((s, d, i) => s + ratio(d) * STEP[i], 0);
@@ -198,7 +235,7 @@
 
   // ── Фея и сцена ──
   const fairy = { key: 'fa_1', prev: null, t0: 0, dir: 1 };
-  const live = { lit: 0, enter: 0, drops: 0, k: 1, fx: 0, cast: 0, bowT: -9, sparkle: 0, confetti: 0, lift: 0 };
+  const live = { lit: 0, enter: 0, drops: 0, k: 1, fx: 0, fy: 0, cast: 0, bowT: -9, sparkle: 0, confetti: 0, lift: 0 };
   let clock = 0, cur = { ph: 0, n: 0 }, mode = '';
   function pose(key, dir) { if (fairy.key === key && (dir === undefined || dir === fairy.dir)) return; fairy.prev = { key: fairy.key, dir: fairy.dir }; fairy.key = key; if (dir !== undefined) fairy.dir = dir; fairy.t0 = clock; }
   function drawFig(c, im, m, x, y, hd, sxv, alpha, rot = 0) {
@@ -212,11 +249,11 @@
     c.beginPath(); c.ellipse(x, y, hd * .13 * wide, hd * .026, 0, 0, 6.283); c.fill(); c.restore();
   }
   function drawFairy(c) {
-    const hd = L.hm * live.k, a = smooth(0, .7, live.enter), y = L.cy - (1 - live.enter) * 10;
+    const hd = L.hm * live.k, a = smooth(0, .7, live.enter), fy = L.cy + live.fy, y = fy - (1 - live.enter) * 10;
     const mix = fairy.prev ? smooth(0, .35, clock - fairy.t0) : 1;
     const sway = Math.sin(clock * 1.4) * .01;
     const fx = L.cx + live.fx;
-    shadow(c, fx, L.cy, hd, a);
+    shadow(c, fx, fy, hd, a);
     if (fairy.prev && mix < 1) drawFig(c, IM[fairy.prev.key], META[fairy.prev.key], fx, y, hd, fairy.prev.dir, a * (1 - smooth(.5, 1, mix)), sway);
     drawFig(c, IM[fairy.key], META[fairy.key], fx, y, hd, fairy.dir, a * (fairy.prev ? smooth(0, .5, mix) : 1), sway);
   }
@@ -442,7 +479,7 @@
   const startPressed = new Promise(res => $('startBtn').addEventListener('click', res, { once: true }));
   function reset() {
     run++; clearTimeout(idleTimer); mode = ''; cur = { ph: 0, n: 0 }; phraseDone = null;
-    Object.assign(live, { lit: 0, enter: 0, drops: 0, k: 1, fx: 0, cast: 0, bowT: -9, sparkle: 0, confetti: 0, lift: 0 });
+    Object.assign(live, { lit: 0, enter: 0, drops: 0, k: 1, fx: 0, fy: 0, cast: 0, bowT: -9, sparkle: 0, confetti: 0, lift: 0 });
     Object.assign(fairy, { key: 'fa_1', prev: null, dir: 1 });
     stage.classList.remove('shown', 'open', 'playing');
     stage.classList.add('instant'); requestAnimationFrame(() => stage.classList.remove('instant'));
@@ -499,8 +536,8 @@
       live.drops = 0;
       // Фея чуть отступает — над ней открывается книжка
       words = loadWords(); buildBook(); desk.classList.add('on');
-      layoutCast(); const k0 = live.k, f0 = live.fx;
-      await tween(900, p => { live.k = k0 + (kEnd - k0) * p; live.fx = f0 + (fxEnd - f0) * p; }, t);
+      layoutCast(); const k0 = live.k, f0 = live.fx, y0 = live.fy;
+      await tween(900, p => { live.k = k0 + (kEnd - k0) * p; live.fx = f0 + (fxEnd - f0) * p; live.fy = y0 + (fyEnd - y0) * p; }, t);
       measure();
 
       // «сказку» вылетает из рук Феи и ложится последним словом
@@ -538,7 +575,7 @@
       await wait(700, t);
       const gr = gift.getBoundingClientRect(), sr2 = stage.getBoundingClientRect();
       const hx = gr.left - sr2.left + gr.width / 2, hy = gr.top - sr2.top;
-      if (portrait()) hintTop('Коснись подарка у ног Феи'); else showHint('Коснись подарка', hx, hy - 10);
+      if (portrait()) hintTop('Коснись подарка'); else showHint('Коснись подарка', hx, hy - 10);
       Object.assign(giftHit.style, { left: gr.left - sr2.left - gr.width * .25 + 'px', top: hy - gr.height * .25 + 'px', width: gr.width * 1.5 + 'px', height: gr.height * 1.5 + 'px' });
       mode = 'done';
       await new Promise(res => { tapResolve = res; giftHit.hidden = false; });
