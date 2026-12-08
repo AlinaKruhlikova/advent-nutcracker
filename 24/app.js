@@ -62,10 +62,12 @@
     const r = stage.getBoundingClientRect();
     W = r.width; H = r.height;
     const P = portrait();
-    const sc = Math.max(W / IMG_W, H / IMG_H) * (P ? 1.02 : 1.12);
+    // телефон: зал крупнее и прижат низом — пол начинается выше, и заднему ряду поклона есть где стоять на паркете
+    const sc = Math.max(W / IMG_W, H / IMG_H) * (P ? 1.25 : 1.12);
     L.bw = IMG_W * sc; L.bh = IMG_H * sc;
     L.cx = W / 2; L.cy = H * (P ? .9 : .88);
-    L.bx = clamp(L.cx - L.bw / 2, W - L.bw, 0); L.by = clamp(L.cy - L.bh * .835, H - L.bh, 0);
+    L.bx = clamp(L.cx - L.bw / 2, W - L.bw, 0); L.by = P ? H - L.bh : clamp(L.cy - L.bh * .835, H - L.bh, 0);
+    L.floor = L.by + L.bh * .69;  // где в картинке зала стена переходит в паркет
     L.hm = P ? Math.min(H * .5, W * 1.05) : Math.min(H * .62, W * .42);
     L.chx = L.bx + L.bw / 2; L.chy = L.by + L.bh * .2;
     // драже — аркой над Феей: слева низкие ноты, справа высокие
@@ -107,11 +109,11 @@
     // прежний размер (подарок в переднем ряду) — от него +20 %
     const hd0 = Math.min(L.hm * .95, (W - 12 - gap * 4) / (fRatio + (ratio(15) + ratio(18)) * S_FRONT + giftR), (W - 12 - gap * 6) / (sumBack * .56 + CENTER), room / (.88 + .56));
     let hd = Math.min(hd0 * 1.2, L.hm * .95, (W - 12 - gap * 2) / (fRatio + (ratio(15) + ratio(18)) * S_FRONT));
-    const backScale = h => clamp(((W - 12 - gap * 7) / h - CENTER - giftR * .7) / (sumBack + giftR * .7 / .56 * 0), .3, .56);
+    const backScale = h => clamp(((W - 12 - gap * 7) / h - CENTER - giftR * .7) / sumBack, .3, .56);
     let sb = backScale(hd);
     if ((.88 + sb) * hd > room) { hd = room / (.88 + sb); sb = backScale(hd); }
     const giftW = giftR * .7 * hd;
-    const yB = yF - .88 * hd - 4;
+    const yB = Math.max(yF - .88 * hd - 4, L.floor + 10);  // задний ряд — ногами на паркете, не на базах колонн
     const leftW = ratio(15) * S_FRONT * hd + gap, rightW = ratio(18) * S_FRONT * hd + gap;
     const fx = L.cx + (leftW - rightW) / 2;
     kEnd = hd / L.hm; fxEnd = fx - L.cx; fyEnd = yF - L.cy;
