@@ -80,7 +80,7 @@
     document.getElementById('dayCount').textContent = opened ? `Открыто ${opened} из 12` : 'Старт 13 декабря';
     document.getElementById('heroDate').textContent = cur ? `Сегодня ${cur.d} декабря горит окно ${cur.d}` : 'Пока горит только пробное окно';
     const t = document.getElementById('timer');
-    if (!next) t.innerHTML = 'Все 12 окон горят. Розыгрыш 24&nbsp;декабря в&nbsp;ВК';
+    if (!next) t.innerHTML = 'Все 12 окон горят. Розыгрыш 25&nbsp;декабря в&nbsp;ВК';
     else t.innerHTML = `${opened ? 'Следующее окно загорится' : 'Первое окно загорится'} через <b>${fmt(openAt(next.d) - n)}</b>`;
   }
 
@@ -116,7 +116,7 @@
   const loadWords = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const PHRASE = [
     { w: 'Чудо', d: 13 }, { w: 'приходит', d: 14 }, { w: 'к' }, { w: 'тем,', d: 15 }, { w: 'кто', d: 16 }, { w: 'каждый', d: 17 },
-    { w: 'вечер', d: 18 }, { w: 'зажигает', d: 19 }, { w: 'свет', d: 20 }, { w: 'и' }, { w: 'ждёт', d: 21 }, { w: 'сказку', d: 22 },
+    { w: 'вечер', d: 18 }, { w: 'зажигает', d: 19 }, { w: 'свет', d: 20 }, { w: 'и' }, { w: 'ждёт', d: 21 }, { w: 'свою', d: 22 }, { w: 'новогоднюю', d: 23 }, { w: 'сказку', d: 24 },
   ];
   function renderPhrase() {
     const w = loadWords(), el = document.getElementById('phrase'); el.innerHTML = ''; let n = 0;
