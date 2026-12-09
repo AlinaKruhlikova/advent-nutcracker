@@ -34,6 +34,7 @@
   const goat = $('goat'), flip = $('flip'), rig = $('rig');
   const head = $('head'), tail = $('tail'), shadow = $('shadow'), bowImg = $('bowImg'), reachImg = $('reachImg');
   const legs = { A: $('legA'), B: $('legB'), C: $('legC'), D: $('legD') };
+  const presentsEl = $('presents');
   const gift = $('gift'), giftImg = $('giftImg'), giftHit = $('giftHit');
   const hint = $('hint'), showMe = $('showMe'), swipeUp = $('swipeUp');
   const reward = $('reward'), replayBtn = $('replay'), soundBtn = $('sound');
@@ -83,7 +84,7 @@
   const X = {
     start: () => 1.14,
     goat: () => portrait() ? 0.72 : 0.64,
-    giftLand: () => imgX(portrait() ? 318 : 330) / W,
+    giftLand: () => imgX(portrait() ? 330 : 385) / W,
   };
 
   // ── Состояние: только плавные числа, кадр рисуется из них ──
@@ -161,6 +162,8 @@
     const p = s.grow;
     s.k = GROW_MIN + (GROW_MAX - GROW_MIN) * ease(p);
     treeBox.style.transform = `scale(${s.k})`;
+    // коробки под ёлкой растут вместе с ней (с утра они маленькие, как в окне 13) и к концу отъезжают из-за кулисы
+    presentsEl.style.transform = `translateX(${18 * (s.k - GROW_MIN) / (1 - GROW_MIN)}%) scale(${s.k})`;
     const night = stage.classList.contains('is-night');
     treeImg.style.filter = night ? `brightness(${0.5 + 0.55 * p}) saturate(${0.8 + 0.25 * p})` : '';
     treeHalo.style.opacity = night ? p : 0;
@@ -351,21 +354,21 @@
       // 2. Кланяется
       await to({ head: 10 }, 450, t);
       bell(659.25); bell(987.77, 0.25);
-      await to({ bow: 1, head: 14 }, 560, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ bow: 1, head: 14 }, 180, t);
       await wait(1200, t);
-      await to({ bow: 0, head: 6 }, 560, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ bow: 0, head: 6 }, 180, t);
       await to({ head: -4 }, 500, t);
       await wait(300, t);
 
       // 3. Колдует копытцем в сторону ёлки — свет гаснет
-      await to({ reach: 1 }, 600, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 1 }, 180, t);
       const hx = s.x * W + s.face * goatW * 0.25, hy = H - floorY - goatH * 0.98;
       const tc = treePt(TREE.w * 0.5, TREE.h * 0.5);
       sparks(hx, hy, tc.x, tc.y, 18); shimmer();
       await wait(700, t);
       stage.classList.add('is-night'); applyGrow();
       await wait(900, t);
-      await to({ reach: 0, head: -6 }, 600, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 0, head: -6 }, 180, t);
       await wait(500, t);
 
       // 4. Ёлка растёт: человек ведёт пальцем вверх
@@ -415,7 +418,7 @@
       await walkTo(reachCenter, 1500, t);
       to({ wag: 0 }, 900, t).catch(() => {});
       await to({ head: -6 }, 300, t);
-      await to({ reach: 1, head: 0 }, 600, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 1, head: 0 }, 180, t);
       await wait(400, t);
       const hoofX = s.x * W + s.face * goatW * 0.25, hoofY = H - floorY - goatH * 0.98;
       sparks(hoofX, hoofY, giftX, H - floorY - giftH * 0.75);
@@ -426,7 +429,7 @@
       giftImg.src = 'assets/gift_open.webp'; gift.classList.add('opened');
       [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => bell(f, i * .14, .05));
       await wait(1000, t);
-      await to({ reach: 0, wag: 1 }, 600, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 0, wag: 1 }, 180, t);
       await wait(600, t);
       to({ wag: 0 }, 1500, t).catch(() => {});
 
@@ -455,7 +458,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href;   // кнопка действия уже ведёт туда же — вторую не показываем
     $('giftHow').textContent = g.how || '';

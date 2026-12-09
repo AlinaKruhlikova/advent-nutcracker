@@ -245,6 +245,10 @@ body.v-B .stage { border: 1px solid var(--line); border-radius: 24px; }
 .modal-x:hover { color: var(--text); }
 .modal-body h2 { margin: 0 var(--s5) var(--s1) 0; font: 600 clamp(24px, 4vw, 28px)/1.15 var(--font-head); }
 .modal-lead { margin: 0 0 var(--s4); color: var(--muted); }
+/* автор подарка сразу под заголовком: имя — ссылка на его ВК */
+.gift-by { margin: 0 0 var(--s2); color: var(--muted); }
+.gift-by a { color: #E9C77A; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.gift-by a:hover { color: #F6DA97; }
 .modal-body h3 { margin: var(--s4) 0 var(--s2); font-size: 16px; font-weight: 600; }
 .from { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3); border-radius: 12px; border: 1px solid var(--line); }
 .from-ava { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #1A1210; font-size: 13px; font-weight: 600; }
@@ -361,7 +365,7 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 @keyframes flare { to { transform: translate(-50%, -50%) scale(1) rotate(360deg); } }
 
 /* Подарки под ёлкой — перед ёлкой, ночью темнее */
-.presents { position: absolute; left: 0; top: calc(460 / 766 * 100%); width: calc(280 / 1150 * 100%); height: calc(210 / 766 * 100%); max-width: none; transition: filter 2.2s var(--ease); }
+.presents { position: absolute; left: 0; top: calc(460 / 766 * 100%); width: calc(280 / 1150 * 100%); height: calc(210 / 766 * 100%); max-width: none; transform-origin: 73.2% 41.9%; will-change: transform; transition: filter 2.2s var(--ease); }
 .stage.is-night .presents { filter: brightness(.42); }
 .goat { transition: filter 2.2s var(--ease); }
 .stage.is-night .goat { filter: brightness(.82); }
