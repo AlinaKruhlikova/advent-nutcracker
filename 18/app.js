@@ -1,5 +1,5 @@
 // Адвент «Щелкунчик» — окно 18 декабря «Превращение».
-// Логика: занавес → Щелкунчик стоит в комнате битвы с орехом в зубах → чары Мышиного короля: дерево ползёт по нему снизу вверх →
+// Логика: занавес → Щелкунчик стоит в комнате битвы с орехом в зубах, уже деревянный (заколдован в конце окна 17, 09.12) →
 // поднимается метель, человек раскручивает её пальцем по кругу → метель уносит его в зимний лес →
 // по деревянной скорлупе там, где ведёт палец, бегут золотые трещины → скорлупа рассыпается →
 // Принц с подарком в руках → коснуться подарка — он открывается, и из него вылетает окно с призом.
@@ -456,7 +456,8 @@
         prog.classList.add('gone'); setTimeout(() => { prog.hidden = true; }, 500);
       } else prog.hidden = true;
 
-      // 1. Занавес раскрывается: Щелкунчик стоит там, где мы оставили его вчера, орех в зубах
+      // 1. Занавес раскрывается: Щелкунчик стоит там, где мы оставили его вчера, — деревянный, с орехом в зубах
+      hero.classList.add('wooden'); shell.style.setProperty('--p', 1);
       stage.classList.add('shown');
       const r = stage.getBoundingClientRect();
       if (r.bottom > innerHeight || r.top < 0) stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
@@ -465,15 +466,10 @@
       [392, 523.25, 659.25, 783.99].forEach((f, i) => bell(f, i * .2, .035));
       await wait(2200, t);
 
-      // 2. Чары: дерево ползёт по нему снизу вверх
-      showHint('Мышиный король напоследок колдует', W / 2, H * 0.1);
-      tone(98, 2.6, .05, 'sawtooth', 0, 82); creak();
-      hero.classList.add('wooden');
-      await tween(2600, p => {
-        shell.style.setProperty('--p', p);
-        if (Math.random() < .3) burst(heroL + imgW * (.3 + Math.random() * .4), heroT + imgH * (1 - p) * .97, 2, 20, 'wood');
-      }, t, x => x);
-      await wait(600, t);
+      // 2. (09.12) Щелкунчик уже деревянный: Мышиный король заколдовал его вчера, в конце окна 17
+      showHint('Вчера Мышиный король заколдовал Щелкунчика', W / 2, H * 0.1);
+      creak();
+      await wait(2200, t);
 
       // 3. Поднимается метель — человек раскручивает её пальцем по кругу
       state.phase = 'vortex'; snow.mode = 'vortex'; windOn(); setVortex(0);
@@ -548,7 +544,7 @@
     gift: {
       // Окно Карины: гигиенический маникюр первым трём (Алина 09.12), до 31.01.2027. Картинка — коллаж из трёх фото её работ (09.12).
       title: 'Подарок дня: гигиенический маникюр', lead: 'Первым трём, кто напишет Карине. До 31 января 2027.', how: 'и пришли ей слово дня',
-      art: 'assets/gift_art.jpg', artAlt: 'Работы Карины: маникюр опал, серо-голубой с блёстками и нюд',
+      art: 'assets/gift_art.jpg', artAlt: 'Щелкунчик превращается в Принца, рядом лежит деревянная скорлупа',
       cta: { text: 'Написать Карине', href: 'https://vk.ru/rina.nogti' },
     },
     from: { name: 'Карины', initials: 'К', role: 'Маникюр и педикюр в Мурманске', link: 'https://vk.ru/rina.nogti', linkText: 'Посмотреть работы' },
@@ -561,7 +557,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href;   // кнопка действия уже ведёт туда же — вторую не показываем
     $('giftHow').textContent = g.how || '';
