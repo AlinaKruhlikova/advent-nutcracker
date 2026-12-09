@@ -573,6 +573,8 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
   -webkit-mask-image: linear-gradient(to top, #000 calc(var(--p) * 104% - 4%), transparent calc(var(--p) * 104%));
   mask-image: linear-gradient(to top, #000 calc(var(--p) * 104% - 4%), transparent calc(var(--p) * 104%)); }
 .hero.wooden .shell { opacity: 1; }
+/* 09.12: скорлупа — нарисованная деревянная фигурка с орехом в копытах (как в конце окна 17): живой Щелкунчик и орех у рта под ней не видны */
+.hero.wooden:not(.prince) .hero-nc, .hero.wooden .nut-mouth { opacity: 0; }
 .cracks { filter: drop-shadow(0 0 4px rgba(255, 206, 120, .9)); }
 .shard { position: absolute; max-width: none; will-change: transform, opacity; }
 /* орех в зубах: у рта на рисунке 28 (≈ 640 × 328 из 1024 × 1536) */

@@ -37,6 +37,8 @@
   const reward = $('reward'), replayBtn = $('replay'), soundBtn = $('sound');
   const snowfx = $('snowfx'), fctx = snowfx.getContext('2d');
   ['ajar', 'open'].forEach(k => { const i = new Image(); i.src = `assets/gift_${k}.webp`; });
+  const statueImg = new Image(); statueImg.src = 'assets/nc_statue.webp';
+  statueImg.onload = () => { if (W && state.phase !== 'prince') buildWood(); };
 
   // ── Размеры. Рисунки «стоит» (Щелкунчик 28 и Принц 43) — 667 × 1000, один масштаб:
   //    середина фигуры — 51,4 % ширины, копыта — 97,1 % высоты ──
@@ -65,9 +67,13 @@
     const cw = Math.max(2, Math.round(imgW * dpr)), ch = Math.max(2, Math.round(imgH * dpr));
     wood = document.createElement('canvas'); wood.width = cw; wood.height = ch;
     const c = wood.getContext('2d');
-    c.drawImage(heroNc, 0, 0, cw, ch);
+    // 09.12: скорлупа — готовая деревянная фигурка из окна 17 (подставка на полу, середина фигуры на месте Щелкунчика)
+    const st = statueImg.complete && statueImg.naturalWidth;
+    if (st) { const hs = ch * .95, ws = hs * 342 / 900; c.drawImage(statueImg, cw * FIG_CX - ws * .478, ch * .971 - hs, ws, hs); }
+    else c.drawImage(heroNc, 0, 0, cw, ch);
     let data; try { data = c.getImageData(0, 0, cw, ch); } catch { data = null; }
-    if (data) {
+    if (data && st) { const d = data.data; alpha = new Uint8Array(cw * ch); for (let i = 3, k = 0; i < d.length; i += 4, k++) alpha[k] = d[i]; }
+    if (data && !st) {
       const d = data.data; alpha = new Uint8Array(cw * ch);
       for (let i = 0, k = 0; i < d.length; i += 4, k++) {
         alpha[k] = d[i + 3];
@@ -80,7 +86,8 @@
       }
       c.putImageData(data, 0, 0);
     }
-    // волокна дерева и лаковый блик — только по фигуре
+    // волокна дерева и лаковый блик — только по фигуре (у нарисованной фигурки они уже есть)
+    if (!st) {
     c.globalCompositeOperation = 'source-atop';
     c.lineWidth = Math.max(1, dpr * .8);
     for (let i = 0; i < 70; i++) {
@@ -93,6 +100,7 @@
     gl.addColorStop(.25, 'rgba(255, 236, 200, 0)'); gl.addColorStop(.4, 'rgba(255, 236, 200, .3)'); gl.addColorStop(.48, 'rgba(255, 236, 200, 0)');
     c.fillStyle = gl; c.fillRect(0, 0, cw, ch);
     c.globalCompositeOperation = 'source-over';
+    }
     shell.width = cw; shell.height = ch; shctx.drawImage(wood, 0, 0);
     cracks.width = cw; cracks.height = ch;
     buildMesh();
