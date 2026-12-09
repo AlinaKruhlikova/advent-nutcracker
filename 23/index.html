@@ -40,11 +40,16 @@
           </div>
         </div>
 
-        <!-- Бальная книжка: в неё записывается фраза. Под ней — карточки собранных слов -->
+        <!-- Свиток (09.12, вместо бальной книжки): в него записывается фраза. Под ним — карточки собранных слов -->
         <div class="desk" id="desk">
-          <div class="book">
-            <p class="book-title">Бальная книжка</p>
-            <p class="lines" id="lines" aria-label="Фраза по местам"></p>
+          <div class="scroll" id="scroll">
+            <i class="roll top" aria-hidden="true"></i>
+            <div class="book">
+              <p class="book-title">Свиток бала</p>
+              <p class="lines" id="lines" aria-label="Фраза по местам"></p>
+              <span class="seal" aria-hidden="true">✦</span>
+            </div>
+            <i class="roll bot" aria-hidden="true"></i>
           </div>
           <div class="deck" id="deck" aria-label="Твои слова"></div>
           <div class="deck-note" id="deckNote" hidden>
@@ -101,6 +106,7 @@
       <img class="modal-art" id="giftArt" src="" alt="">
       <div class="modal-body">
         <h2 id="giftTitle"></h2>
+        <p class="gift-by">Подарок от&nbsp;<a id="giftBy" href="https://vk.ru/club226666043" target="_blank" rel="noopener">Алины Кругликовой</a></p>
         <p class="modal-lead" id="giftLead"></p>
         <div class="stickers" id="stickerGrid" hidden></div>
 

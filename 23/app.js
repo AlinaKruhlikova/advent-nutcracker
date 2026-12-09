@@ -158,7 +158,7 @@
     mari: { key: 'mari_look', prev: null, t0: 0, a: 1 },
     pair: { key: 'pair_bow', prev: null, t0: 0, a: 0 },
   };
-  const live = { lit: 0, sep: 1, enter: 0, sparkle: 0 };
+  const live = { lit: 0, sep: 1, enter: 0, sparkle: 0, orbit: 0, twirl: 0, rise: 0 };   // orbit — круг вальса (0…2π), twirl — оборот Мари, rise — покачивание поддержки
   let clock = 0;
   function pose(o, key) { if (o.key === key) return; o.prev = o.key; o.key = key; o.t0 = clock; }
   function drawFig(c, key, x, y, hd, sxv, alpha, center = false, rot = 0) {
@@ -173,9 +173,9 @@
     c.beginPath(); c.ellipse(x, y, hd * .15 * wide, hd * .028, 0, 0, 6.283); c.fill(); c.restore();
   }
   // o — актёр, dir — куда он должен смотреть (1 — вправо), hd — рост
-  function drawActor(c, o, x, y, hd, dir, alpha, center = false) {
-    const mix = o.prev ? smooth(0, .35, clock - o.t0) : 1;
-    const sway = Math.sin(clock * 1.6 + x) * .012 * (1 - live.sparkle);
+  function drawActor(c, o, x, y, hd, dir, alpha, center = false, rot0 = 0) {
+    const mix = o.prev ? smooth(0, .18, clock - o.t0) : 1;   // 09.12: быстрая смена за искрами, без долгого наплыва двух поз
+    const sway = Math.sin(clock * 1.6 + x) * .012 * (1 - live.sparkle) + rot0;
     const k = key => key === 'pair_lift' ? L.lift : 1;
     if (o.prev && mix < 1) drawFig(c, o.prev, x, y, hd * k(o.prev), dir, alpha * (1 - smooth(.5, 1, mix)), center, sway);
     drawFig(c, o.key, x, y, hd * k(o.key), dir, alpha * (o.prev ? smooth(0, .5, mix) : 1), center, sway);
@@ -224,15 +224,22 @@
     c.fillStyle = g; c.fillRect(L.cx - L.hm * 1.2, L.cy - L.hm * 1.4, L.hm * 2.4, L.hm * 2.4);
     const en = live.enter, single = 1 - act.pair.a;
     const off = L.gap * live.sep * (1 + (1 - en) * .9);
-    const xP = L.cx - off, xM = L.cx + off;
+    // круг вальса: пара обходит центр по эллипсу, ближний чуть крупнее и ниже, на середине круга меняются местами и разворачиваются
+    const th = live.orbit, cs = Math.cos(th), sn = Math.sin(th);
+    const xP = L.cx - off * cs, xM = L.cx + off * cs;
+    const dirP = Math.max(-1, Math.min(1, cs * 3)), dirM = -dirP;
+    const kP = 1 + .05 * sn, kM = 1 - .05 * sn, yP = L.cy + L.hm * .03 * sn, yM = L.cy - L.hm * .03 * sn;
+    // оборот Мари: зеркалится через ребро, как настоящий поворот
+    const tw = Math.cos(live.twirl * Math.PI * 2);
     if (single > .01) {
-      shadow(c, xP, L.cy, L.hm, single * en); shadow(c, xM, L.cy, L.hm * MARI_K, single * en);
-      drawActor(c, act.pr, xP, L.cy, L.hm, 1, single * smooth(0, .7, en));
-      drawActor(c, act.mari, xM, L.cy, L.hm * MARI_K, -1, single * smooth(0, .7, en));
+      const drawP = () => { shadow(c, xP, yP, L.hm * kP, single * en); drawActor(c, act.pr, xP, yP, L.hm * kP, dirP || .01, single * smooth(0, .7, en)); };
+      const drawM = () => { shadow(c, xM, yM, L.hm * MARI_K * kM, single * en); drawActor(c, act.mari, xM, yM, L.hm * MARI_K * kM, (dirM || .01) * tw, single * smooth(0, .7, en)); };
+      if (sn > 0) { drawM(); drawP(); } else { drawP(); drawM(); }
     }
     if (act.pair.a > .01) {
-      shadow(c, L.cx, L.cy, L.hm, act.pair.a, 2.2);
-      drawActor(c, act.pair, L.cx, L.cy, L.hm, 1, act.pair.a, true);
+      const r = live.rise, lift = Math.sin(r * Math.PI);
+      shadow(c, L.cx, L.cy, L.hm, act.pair.a * (1 - lift * .25), 2.2 * (1 - lift * .1));
+      drawActor(c, act.pair, L.cx, L.cy - L.hm * .035 * lift, L.hm, 1, act.pair.a, true, Math.sin(r * Math.PI * 2) * .025);
     }
     if (live.sparkle > 0) dust(c, t, live.sparkle);
   }
@@ -416,18 +423,24 @@
     select(b); nudge();
   });
   takeBtn.addEventListener('click', () => { if (mode === 'empty') { mode = ''; deckNote.hidden = true; finale(curRun); } });
-  const BUILD_HINT = () => 'Перетащи слова на их места в книжке';
+  const BUILD_HINT = () => 'Перетащи слова на их места в свитке';
 
   // вернулся из пропущенного окна — новое слово ложится в карточки
   function refreshWords() {
     const w = loadWords(), fresh = BUILD.filter(d => w[d] && !words[d]);
     words = w; renderPhrase();
-    if (!fresh.length || !['build', 'empty', 'done'].includes(mode)) return;
+    if (!fresh.length) return;
+    // 09.12: раньше во время выхода пары (mode '') слова попадали в память, а книжка не перестраивалась —
+    // оставались козочки-заглушки, а в конце писалось «Фраза собрана». Теперь книжка и карточки догоняют память всегда.
+    if (mode === '') { buildBook(); buildDeck(); return; }
+    if (mode === 'final') { pendingRefresh = true; return; }
+    if (!['build', 'empty', 'done'].includes(mode)) return;
     const wasDone = mode === 'done';
     mode = 'build'; buildBook();
     fresh.forEach(d => { const b = makeCard(d); deck.appendChild(b); b.animate([{ transform: 'translateY(16px) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 500, easing: 'cubic-bezier(.2,1.2,.3,1)' }); });
     updateNote(); nudge(); hintTop(wasDone ? 'Новое слово! Положи его на место' : BUILD_HINT());
   }
+  let pendingRefresh = false;
   addEventListener('pageshow', e => { if (e.persisted) refreshWords(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshWords(); });
 
@@ -436,7 +449,7 @@
   const startPressed = new Promise(res => $('startBtn').addEventListener('click', res, { once: true }));
   function reset() {
     run++; curRun = run; clearTimeout(idleTimer); clearTimeout(bowTimer); mode = ''; sel = null; wrongOnce = false;
-    Object.assign(live, { lit: 0, sep: 1, enter: 0, sparkle: 0 });
+    Object.assign(live, { lit: 0, sep: 1, enter: 0, sparkle: 0, orbit: 0, twirl: 0, rise: 0 });
     Object.assign(act.pr, { key: 'pr_invite', prev: null, a: 1 }); Object.assign(act.mari, { key: 'mari_look', prev: null, a: 1 }); Object.assign(act.pair, { key: 'pair_bow', prev: null, a: 0 });
     stage.classList.remove('shown', 'open', 'building');
     stage.classList.add('instant'); requestAnimationFrame(() => stage.classList.remove('instant'));
@@ -445,7 +458,7 @@
     flash.style.opacity = 0; showMe.hidden = true; hideHint();
     $('giftModal').classList.remove('in'); $('giftModal').hidden = true; tapResolve = null;
     words = loadWords(); placed = loadPlaced(); [...placed].forEach(d => { if (!words[d]) placed.delete(d); });
-    todayDone = false; buildBook(); buildDeck(); deckNote.hidden = true; deckNote.classList.remove('final'); desk.classList.remove('on');
+    $('scroll').classList.remove('sealed'); todayDone = false; buildBook(); buildDeck(); deckNote.hidden = true; deckNote.classList.remove('final'); desk.classList.remove('on');
   }
 
   // ── Спектакль ──
@@ -480,38 +493,53 @@
       if (!deck.children.length) { finale(t); return; }
       mode = 'build'; stage.classList.add('building'); updateNote(); hintTop(BUILD_HINT()); nudge();
       // пропущенные дни: подсказка про козочек в книжке
-      if (missing().length) { await wait(4500, t); if (mode === 'build') hintTop('Пропущенный день — нажми на козочку в книжке'); }
+      if (missing().length) { await wait(4500, t); if (mode === 'build') hintTop('Пропущенный день — нажми на козочку в свитке'); }
     } catch (e) { if (e !== 'stop') console.error(e); }
   }
 
   // ── Финал: полная фраза — па-де-де с поддержкой; неполная — Принц подаёт Мари руку. Потом «новогоднюю» и подарок
   async function finale(t) {
     if (!alive(t)) return;
-    const full = missing().length === 0;
+    // «собрана» — только если все слова и правда лежат в книжке, а не просто есть в памяти
+    const full = missing().length === 0 && BUILD.every(d => placed.has(d));
     try {
       hideHint(); mode = 'final'; stage.classList.remove('building');
       if (full) {
+        // 09.12: вальс вместо трёх рывков — сходятся, круг по залу с оборотом Мари, долгая поддержка, поклон (~9 с)
         hintTop('Фраза собрана!');
-        const dur = playTheme();
-        tween(2600, p => { live.lit = p; }, t).catch(() => {});
+        const dur = playTheme(.95);
+        tween(3000, p => { live.lit = p; }, t).catch(() => {});
+        const sparkAt = (x, y, n = 16) => burst(x, y, n, L.hm * .3);
+        // 1. сходятся навстречу
+        await tween(1700, p => { live.sep = 1 - .45 * p; }, t, x => x * x * (3 - 2 * x));
+        // 2. встают в танцевальные позы — смена за искрами
+        sparkAt(L.cx - L.gap * .55, L.cy - L.hm * .55); sparkAt(L.cx + L.gap * .55, L.cy - L.hm * .5);
         pose(act.pr, 'pr_dance'); pose(act.mari, 'mari_spin');
-        await tween(1800, p => { live.sep = 1 - .75 * p; }, t);
-        Object.assign(act.pair, { key: 'pair_lift', prev: null });
-        await tween(700, p => { act.pair.a = p; }, t);
+        // 3. круг вальса, на середине круга Мари делает оборот
+        tween(4200, p => { live.sep = .55 - .1 * Math.sin(p * Math.PI); }, t, x => x).catch(() => {});
+        await tween(4200, p => { live.orbit = p * Math.PI * 2; live.twirl = p < .4 || p > .7 ? (p < .4 ? 0 : 1) : (p - .4) / .3; }, t, x => x * x * (3 - 2 * x));
+        live.orbit = 0; live.twirl = 0;
+        // 4. сходятся вплотную — поддержка за искрами
+        await tween(700, p => { live.sep = .55 - .3 * p; }, t);
         live.sparkle = 1; ring(L.cx, L.cy - L.hm * .7, L.hm * .9); burst(L.cx, L.cy - L.hm * .9, 30, L.hm * .6);
-        await wait(Math.max(2400, dur * 1000 - 3500), t);
+        Object.assign(act.pair, { key: 'pair_lift', prev: null });
+        await tween(180, p => { act.pair.a = p; }, t, x => x);
+        await tween(2800, p => { live.rise = p; }, t, x => x);
+        live.rise = 0;
+        if (dur * 1000 > 9600) await wait(dur * 1000 - 9600, t);
       } else {
         const list = missing();
         hintTop('Принц приглашает Мари на танец');
         harp([196, 246.94, 293.66, 392], 0, .022); harp([261.63, 329.63, 392, 523.25], 1.2, .02);
         await tween(1600, p => { live.sep = 1 - .75 * p; live.lit = p * .45; }, t);
+        burst(L.cx, L.cy - L.hm * .5, 22, L.hm * .4);   // 09.12: смена на пару — быстро и за искрами, без двойной фигуры
         Object.assign(act.pair, { key: 'pair_bow', prev: null });
-        await tween(700, p => { act.pair.a = p; }, t);
+        await tween(180, p => { act.pair.a = p; }, t, x => x);
         live.sparkle = .5;
         await wait(600, t);
       }
-      pose(act.pair, 'pair_bow');
-      await wait(700, t);
+      burst(L.cx, L.cy - L.hm * .5, 18, L.hm * .35); pose(act.pair, 'pair_bow');
+      await wait(900, t);
 
       // «новогоднюю» влетает в книжку
       const slot = slotEls[23];
@@ -532,12 +560,18 @@
       saveWord(); renderPhrase();
       // итог — под книжкой
       hideHint(); takeBtn.hidden = true; deckNote.hidden = false; deckNote.classList.add('final');
-      if (full) deckText.innerHTML = '<b>Фраза собрана</b><br>Ты в&nbsp;розыгрыше 25&nbsp;декабря';
+      if (full) { deckText.innerHTML = '<b>Фраза собрана</b><br>Ты в&nbsp;розыгрыше 25&nbsp;декабря'; $('scroll').classList.add('sealed'); bell(523.25, .1, .04); }
+      else if (!missing().length) {
+        // слова пришли из других вкладок, пока шёл финал: кладём их в карточки
+        pendingRefresh = false; buildBook(); buildDeck();
+        deckText.innerHTML = '<b>Новые слова уже в&nbsp;карточках</b><br>Положи их на&nbsp;места, и&nbsp;фраза соберётся';
+      }
       else deckText.innerHTML = `<b>${missText(missing().length, missing())}</b><br>Пройди их и&nbsp;вернись сюда&nbsp;— слова встанут на&nbsp;места`;
-      if (!full) mode = 'done';
+      const keepBuild = () => { mode = deck.children.length ? 'build' : 'done'; stage.classList.toggle('building', mode === 'build'); };
+      if (!full) keepBuild();
       await wait(1600, t);
 
-      if (giftShown) { mode = 'done'; return; }
+      if (giftShown) { keepBuild(); return; }
       // подарок у ног пары
       placeGift(); gift.classList.add('on');
       gift.animate([{ transform: 'scale(.2)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], { duration: reduce ? 150 : 600, easing: 'cubic-bezier(.2,1.2,.3,1)' });
@@ -547,7 +581,7 @@
       const hx = gr.left - sr2.left + gr.width / 2, hy = gr.top - sr2.top;
       if (full) showHint('Коснись подарка', hx, hy - 4);
       Object.assign(giftHit.style, { left: gr.left - sr2.left - gr.width * .25 + 'px', top: hy - gr.height * .25 + 'px', width: gr.width * 1.5 + 'px', height: gr.height * 1.5 + 'px' });
-      mode = 'done';
+      keepBuild();
       await new Promise(res => { tapResolve = res; giftHit.hidden = false; });
       hideHint(); giftHit.hidden = true;
       giftImg.src = 'assets/gift_ajar.webp'; tone(520, .2, .04, 'triangle');
@@ -591,7 +625,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href || (g.extra && f.link === g.extra.cta.href);
     $('giftHow').textContent = g.how || ''; $('giftHow').hidden = !g.how;
