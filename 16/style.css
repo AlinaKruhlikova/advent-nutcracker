@@ -245,6 +245,10 @@ body.v-B .stage { border: 1px solid var(--line); border-radius: 24px; }
 .modal-x:hover { color: var(--text); }
 .modal-body h2 { margin: 0 var(--s5) var(--s1) 0; font: 600 clamp(24px, 4vw, 28px)/1.15 var(--font-head); }
 .modal-lead { margin: 0 0 var(--s4); color: var(--muted); }
+/* автор подарка сразу под заголовком: имя — ссылка на его ВК */
+.gift-by { margin: 0 0 var(--s2); color: var(--muted); }
+.gift-by a { color: #E9C77A; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.gift-by a:hover { color: #F6DA97; }
 .modal-body h3 { margin: var(--s4) 0 var(--s2); font-size: 16px; font-weight: 600; }
 .from { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3); border-radius: 12px; border: 1px solid var(--line); }
 .from-ava { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #1A1210; font-size: 13px; font-weight: 600; }
@@ -480,7 +484,7 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 .clock-wrap { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; background: radial-gradient(closest-side, rgba(10, 6, 8, .55), rgba(10, 6, 8, .25)); opacity: 0; transition: opacity .7s var(--ease); }
 .clock-wrap.in { opacity: 1; }
 .clock-wrap:not(.in) { pointer-events: none; }
-.clock { width: min(58vh, 62%, 340px); height: auto; aspect-ratio: 1; margin-top: 6%; touch-action: none; cursor: grab; border-radius: 50%; box-shadow: 0 8px 18px rgba(0, 0, 0, .45); transform: scale(.6); transition: transform .9s var(--ease); }
+.clock { width: min(58vh, 62%, 340px); height: auto; aspect-ratio: 1; margin-top: 6%; touch-action: none; cursor: grab; border-radius: 50%; box-shadow: 0 8px 18px rgba(0, 0, 0, .45); transform: translate(var(--cdx, 0px), var(--cdy, 0px)) scale(var(--cs, .6)); transition: transform .9s var(--ease); }
 .clock-wrap.in .clock { transform: none; }
 .clock:active { cursor: grabbing; }
 .clock:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 50%; }

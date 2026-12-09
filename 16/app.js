@@ -61,6 +61,17 @@
     placeGift();
   }
   const imgX = ix => roomL + ix * sc;
+  // Каминные часы на картинке комнаты: центр циферблата (1019, 183), диаметр 50
+  const MANTEL = { x: () => imgX(1019), y: () => 183 * sc, d: () => 50 * sc };
+  function aimClock() {
+    // часы — SVG, у него нет offsetLeft: меряем рамку без сдвига и считаем от сцены
+    clock.style.transition = 'none'; clock.style.transform = 'none';
+    const cr = clock.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+    const cx = cr.left - sr.left + cr.width / 2, cy = cr.top - sr.top + cr.height / 2;
+    clock.style.setProperty('--cdx', (MANTEL.x() - cx) + 'px'); clock.style.setProperty('--cdy', (MANTEL.y() - cy) + 'px');
+    clock.style.setProperty('--cs', (MANTEL.d() / Math.max(1, cr.width)).toFixed(3));
+    clock.style.transform = ''; void clock.getBoundingClientRect(); clock.style.transition = '';   // встал в каминные часы без анимации
+  }
   const X = {
     toy: () => imgX(portrait() ? 250 : 330) / W,   // игрушка стоит у ёлки, перед подарками
     walk: () => portrait() ? 0.6 : 0.52,     // середина комнаты, правее подарков под ёлкой
@@ -326,7 +337,7 @@
       await wait(1900, t);
 
       // 2. Каминные часы: стрелку — по кругу до 12
-      clockWrap.hidden = false;
+      clockWrap.hidden = false; aimClock();   // циферблат вырастает из каминных часов и потом уходит обратно в них
       requestAnimationFrame(() => requestAnimationFrame(() => clockWrap.classList.add('in', 'turn')));
       [0, .35].forEach(w => tick());
       await wait(700, t);
@@ -341,7 +352,7 @@
       const oc = { x: or.left - sr.left + or.width / 2, y: or.top - sr.top + or.height * 0.6 };
       const tg = { x: s.x * W, y: H - floorY - goatH * 0.62 };
       for (let i = 0; i < 12; i++) {
-        strike(); clock.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 300 });
+        strike(); if (i < 3) clock.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 300 });   // потом циферблат уже улетает в каминные часы — не дёргаем
         if (i === 3) { clockWrap.classList.remove('in'); clock.blur(); }   // часы не убираем (hidden): скрытие давало в Chrome кадр с огромной картинкой; погасшие часы не ловят нажатия
         if (i === 5) { ornGlow.classList.add('on'); swirl(oc.x, oc.y, or.width * 1.4, 22, 2600); }
         await wait(i < 3 ? 520 : 430, t);
@@ -384,16 +395,14 @@
       await to({ bow: 0, head: 4 }, 260, t);
       await wait(300, t);
 
-      // 7. Часы раскрываются, как шкатулка: дверца-циферблат распахивается, из света вылетает подарок
-      const cr0 = clock.getBoundingClientRect();
-      const ccx = cr0.left - sr.left + cr0.width / 2, ccy = cr0.top - sr.top + cr0.height / 2;
-      clockWrap.classList.add('in', 'glowing');
+      // 7. Каминные часы светятся, и из них, как кукушка, вылетает подарок — к копытам Щелкунчика
+      const ccx = MANTEL.x(), ccy = MANTEL.y();
+      flash.style.setProperty('--fx', (ccx / W * 100) + '%'); flash.style.setProperty('--fy', (ccy / H * 100) + '%');
+      flash.animate([{ opacity: 0 }, { opacity: .8, offset: .4 }, { opacity: 0 }], { duration: reduce ? 200 : 1300, easing: 'ease-out' });
+      swirl(ccx, ccy, MANTEL.d() * 1.6, 16, 1300);
       [1567.98, 1318.5, 1046.5].forEach((f, i) => bell(f, i * .15, .04));
-      await wait(800, t);
-      clock.style.transformOrigin = '0% 50%';
-      const door = clock.animate([{ transform: 'perspective(900px) rotateY(0deg)' }, { transform: 'perspective(900px) rotateY(-78deg)' }], { duration: reduce ? 150 : 900, easing: 'cubic-bezier(.3,1.3,.5,1)', fill: 'forwards' });
+      await wait(900, t);
       tone(330, .3, .04, 'triangle');
-      await wait(500, t);
       giftX = Math.min(W - giftW * 0.7, s.x * W + s.face * goatW * 0.62); giftLift = 0; giftScale = 1;
       const fly = document.createElement('img'); fly.className = 'gift-fly'; fly.src = 'assets/gift_closed.webp'; fly.alt = '';
       fly.style.width = giftW + 'px'; stage.appendChild(fly);
@@ -405,7 +414,6 @@
       ], { duration: reduce ? 200 : 1300, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'forwards' }).finished;
       placeGift(); gift.hidden = false; fly.remove();
       tone(196, .18, .06, 'triangle'); burst(giftX, H - floorY - giftH * .3, 10, 40);
-      door.reverse(); clockWrap.classList.remove('in', 'glowing');
       await wait(500, t);
       // Щелкунчик тянет копытце к подарку
       burst(s.x * W, H - floorY - goatH * 0.5, 14);
@@ -447,7 +455,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('giftHow').textContent = g.how || '';
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
