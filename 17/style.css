@@ -563,13 +563,15 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 
 /* ── Мышиное войско (09.12, вечер): нарисованные мыши в треуголках поднимаются из-за предметов.
       Нижний край укрытия = линия лап: пока мышь спрятана, она за предметом. Позы меняются быстро (0,12 с). ── */
-.mouse { position: absolute; z-index: 2; pointer-events: none; clip-path: inset(-80% -120% 0 -120%); }
-.mouse .mi { position: absolute; inset: 0; --ty: 104%; --tx: 0%; transform: translate(var(--tx), var(--ty)); transform-origin: 50% 100%;
-  transition: transform .55s cubic-bezier(.16, 1, .3, 1); will-change: transform; }
+/* (вечер 09.12) лапы стоят на поверхности предмета; мышь не вылезает из-под линии, а впрыгивает: прозрачность + короткий подскок */
+.mouse { position: absolute; z-index: 2; pointer-events: none; }
+.mouse .mi { position: absolute; inset: 0; --ty: 0%; --tx: 0%; transform: translate(var(--tx), var(--ty)); transform-origin: 50% 100%; opacity: 0;
+  transition: transform .55s cubic-bezier(.16, 1, .3, 1), opacity .3s linear; will-change: transform; }
+.mouse:not(.out) .mi { --ty: -18%; }
+.mouse.out .mi { opacity: 1; }
 .mouse .mp { position: absolute; left: 50%; bottom: 0; max-width: none; transform: translateX(-50%) scaleX(var(--fx, 1));
   opacity: 0; transition: opacity .12s linear; filter: drop-shadow(0 2px 2px rgba(30, 12, 4, .45)); }
 .mouse .mp-stand, .mouse .mp-peek { opacity: 1; }
-.mouse.out .mi { --ty: 0%; }
 .mouse.out.duck .mp-stand, .mouse.out.cheer .mp-stand { opacity: 0; }
 .mouse.out.duck .mp-scared { opacity: 1; }
 .mouse.out.cheer .mp-cheer { opacity: 1; }
@@ -577,7 +579,8 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 /* выглядывает из-за стены: прячется вбок, а не вниз */
 .mouse.peek { clip-path: inset(-80% 0 -10% -120%); }
 .mouse.peek .mp { left: auto; right: 0; transform: scaleX(var(--fx, 1)); }
-.mouse.peek .mi { --ty: 0%; --tx: 100%; }
+.mouse.peek .mi { opacity: 1; }
+.mouse.peek:not(.out) .mi { --ty: 0%; --tx: 100%; }
 .mouse.peek.out .mi { --tx: 0%; }
 .mouse.peek.out.duck .mi { --tx: 55%; transition-duration: .12s; }
 .mouse.peek.out.cheer .mi { --tx: -8%; --ty: -6%; }
