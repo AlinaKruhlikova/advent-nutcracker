@@ -53,7 +53,7 @@
     const el = document.createElement('div'); el.className = `goat ${cls}`; el.setAttribute('aria-hidden', 'true');
     const parts = ['tail', 'legB', 'legD', 'legA', 'legC', 'body', 'head'].map(p => `<div class="part p-${p}"><img src="assets/${pre}_${p}.webp" alt="" draggable="false"></div>`).join('');
     const ps = poses.map(p => p === 'up'
-      ? `<div class="pose pose-up pose-wrap"><img src="assets/${pre}_up.webp" alt="" draggable="false"><div class="sword">${swordSVG(cls, gem)}</div></div>`
+      ? `<div class="pose pose-up pose-wrap"><img src="assets/${pre}_up.webp" alt="" draggable="false"><div class="sword">${swordSVG(cls, gem)}</div>${pre === 'nc' ? '<div class="woodcoat"></div>' : ''}</div>`
       : `<img class="pose pose-${p}" src="assets/${pre}_${p}.webp" alt="" draggable="false">`).join('');
     el.innerHTML = `<div class="flip"><div class="aura"></div>
       <div class="shadow"><i class="hf a"></i><i class="hf b"></i><i class="hf c"></i><i class="hf d"></i></div>
@@ -87,23 +87,25 @@
     giftH = Hs * (portrait() ? 0.11 : 0.14); giftW = giftH * (332 / 311);
     gift.style.width = giftW + 'px'; gift.style.height = giftH + 'px';
     if (giftHome) giftX = X.gift() * W;
-    placeGift();
+    placeGift(); placeMice();
   }
   const X = {
     nc: () => portrait() ? 0.31 : 0.37,      // Щелкунчик слева
     king: () => portrait() ? 0.69 : 0.63,    // король справа, перед подарком
-    gift: () => portrait() ? 0.9 : 0.77,     // подарок за спиной короля (правее на компьютере — нарисованные ящики)
+    gift: () => portrait() ? 0.85 : 0.77,   // на телефоне 0.85, а не 0.9 — иначе подарок наполовину за занавеской (09.12)
+    // подарок за спиной короля (правее на компьютере — нарисованные ящики)
   };
 
   // ── Кадр: все герои рисуются из своих чисел ──
   const t0 = performance.now();
   function draw(a, t) {
     const s = a.s, g = s.gait, ph = s.phase;
-    const breath = reduce ? 0 : Math.sin(t * 1.8 + (a === king ? 1 : 0)) * 0.012 * (1 - g);
+    const still = a.stone ? 0 : 1;   // 09.12: заколдованный Щелкунчик — деревянная статуя, не дышит
+    const breath = reduce ? 0 : Math.sin(t * 1.8 + (a === king ? 1 : 0)) * 0.012 * (1 - g) * still;
     const legA = 15 * g * Math.abs(Math.sin(ph)) * Math.PI / 180;
     const bob = -goatH * 0.33 * (1 - Math.cos(legA));   // нога на взмахе — фигура опускается, опорные копыта на полу
-    const idleHead = reduce ? 0 : (Math.sin(t * 0.7) * 2 + Math.sin(t * 1.9) * 0.6) * (1 - g) + Math.sin(ph * 2) * 2.2 * g;
-    const wag = reduce ? 0 : Math.sin(t * 9) * (3 + s.wag * 12) + Math.sin(t * 1.3) * 3;
+    const idleHead = reduce ? 0 : ((Math.sin(t * 0.7) * 2 + Math.sin(t * 1.9) * 0.6) * (1 - g) + Math.sin(ph * 2) * 2.2 * g) * still;
+    const wag = reduce ? 0 : (Math.sin(t * 9) * (3 + s.wag * 12) + Math.sin(t * 1.3) * 3) * still;
     a.el.style.opacity = s.alpha;
     a.el.style.transform = `translate(${s.x * W - a.w / 2}px, ${-(floorY + s.y + bob) + goatH * 0.02}px) scale(${s.sc})`;
     a.flip.style.transform = `scaleX(${s.face})`;
@@ -177,6 +179,24 @@
     return { gx, gy, tx: gx + d * Math.cos(ang) * L, ty: gy + Math.sin(ang) * L };
   }
   const headPt = a => ({ x: a.s.x * W - a.s.face * a.w * 0.19, y: H - floorY - goatH * 1.12 });
+  // Выпад Мышиного короля (09.12): замах → шаг вперёд и укол → Щелкунчик парирует и отступает на полшага, оба в стойку.
+  // Мыши в укрытиях подаются вперёд и пищат — болеют за своего короля.
+  async function kingLunge(t) {
+    const step = portrait() ? 0.035 : 0.03, kx = king.s.x, nx = nc.s.x;
+    swish(); miceCheer(); squeak(); squeak(.12);
+    await Promise.all([to(king, { sw: -58, wob: -4 }, 180, t, easeOut), to(nc, { sw: -42 }, 180, t, easeOut)]);
+    await Promise.all([
+      to(king, { x: kx - step, sw: -6, wob: 7 }, 180, t, easeIn),
+      to(nc, { sw: -20, wob: -3 }, 180, t, easeIn),
+    ]);
+    const a = swordPts(nc), b = swordPts(king);
+    clang(.9); clashAt((a.tx + b.tx) / 2, (a.ty + b.ty) / 2, .9);
+    await Promise.all([
+      to(nc, { x: nx - step * 0.4, wob: -5, sw: -38 }, 260, t, easeOut),
+      to(king, { x: kx, wob: 0, sw: -30 }, 340, t),
+    ]);
+    await to(nc, { x: nx, wob: 0, sw: -30 }, 300, t);
+  }
 
   // ── Коробка ──
   let giftX = 0, giftLift = 0, giftScale = 1, giftHome = true;
@@ -184,6 +204,42 @@
     gift.style.transformOrigin = '50% 100%';
     gift.style.transform = `translate(${giftX - giftW / 2}px, ${-floorY - giftLift}px) scale(${giftScale})`;
   }
+
+  // ── Мышиное войско (09.12): мыши выглядывают из-за ящиков у пушек и из щелей под шкафом, глаза горят.
+  //    Каждая сидит в «укрытии» (overflow: hidden) — нижний край укрытия совпадает с краем предмета на картинке.
+  //    x — середина, y — край укрытия, w — ширина в пикселях картинки комнаты 1150 × 766; eyes — доли картинки мыши.
+  const MICE_SRC = {
+    m_paw: { r: 120 / 200, eyes: [[.36, .325]] },
+    m_peek: { r: 80 / 130, eyes: [[.515, .325]] },
+    m_front: { r: 75 / 95, eyes: [[.326, .373], [.589, .28]] },
+    m_ear: { r: 85 / 120, eyes: [[.692, .247]] },
+  };
+  const MICE = [
+    { src: 'm_ear', x: 165, y: 478, w: 108 },             // из-за маленького барабана у левой пушки
+    { src: 'm_front', x: 282, y: 490, w: 78 },            // за горкой ядер у левой пушки
+    { src: 'm_paw', x: 1008, y: 509, w: 140 },            // лапкой на красном ящике у правой пушки
+    { src: 'm_peek', x: 953, y: 371, w: 86 },             // из-за стены игрушечной крепости
+    { src: 'm_ear', x: 372, y: 293, w: 74, only: 'p' },   // над книгами на подоконнике — на компьютере тут голова Щелкунчика
+    { src: 'm_front', x: 494, y: 339, w: 64, flip: 1 },   // над стопкой книг у глобуса
+  ];
+  const mice = MICE.map((m, i) => {
+    const d = MICE_SRC[m.src], el = document.createElement('div');
+    el.className = 'mouse'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = `<div class="mi"${m.flip ? ' style="--fx:-1"' : ''}><img src="assets/${m.src}.webp" alt="" draggable="false">${d.eyes.map(([ex, ey]) => `<i class="eye" style="left:${ex * 100}%;top:${ey * 100}%;animation-delay:${-(i * 1.37 % 4.6).toFixed(2)}s"></i>`).join('')}</div>`;
+    world.insertBefore(el, gift);
+    return { el, m, d };
+  });
+  function placeMice() {
+    mice.forEach(({ el, m, d }) => {
+      const w = m.w * sc, h = w * d.r, x = roomL + m.x * sc;
+      Object.assign(el.style, { left: x - w / 2 + 'px', top: m.y * sc - h + 'px', width: w + 'px', height: h + 'px' });
+      el.style.display = x < W * 0.08 || x > W * 0.92 || (m.only === 'p' && !portrait()) ? 'none' : '';
+    });
+  }
+  const miceSet = (cls, on, stagger = 0) => mice.forEach(({ el }, i) => setTimeout(() => el.classList.toggle(cls, on), reduce ? 0 : i * stagger));
+  function miceFlinch() { miceSet('duck', true); setTimeout(() => miceSet('duck', false, 90), reduce ? 0 : 380); }
+  function miceCheer() { miceSet('cheer', true); setTimeout(() => miceSet('cheer', false), reduce ? 0 : 650); }
+  const squeak = (when = 0) => { tone(2900 + Math.random() * 600, .07, .012, 'sine', when, 3600); };
 
   // ── Подсказка ──
   function showHint(text, xPx, yPx) {
@@ -347,7 +403,7 @@
     stage.classList.remove('open'); stage.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('instant')));
     run++; clearTimeout(idleTimer);
     stage.classList.remove('shown'); stage.style.touchAction = '';
-    king.s = fresh(1.3, -1); nc.s = fresh(-0.3, 1);
+    king.s = fresh(1.3, -1); nc.s = fresh(-0.3, 1); nc.stone = false; nc.el.classList.remove('wooden');
     gift.hidden = true; gift.classList.remove('opened', 'guarded'); giftImg.src = 'assets/gift_closed.webp'; giftScale = 1; giftLift = 0; giftHit.hidden = true;
     giftHome = true; giftX = X.gift() * W; placeGift();
     world.querySelectorAll('.spark, .star, .clash, .sword-fly, .confetti').forEach(n => n.remove());
@@ -355,6 +411,7 @@
     reward.hidden = true; hideHint();
     $('giftModal').classList.remove('in'); $('giftModal').hidden = true;
     strikeResolve = giftResolve = null; drag = null;
+    mice.forEach(({ el }) => el.classList.remove('out', 'duck', 'cheer'));
   }
 
   // ── Спектакль ──
@@ -381,6 +438,8 @@
       [392, 523.25, 659.25, 783.99].forEach((f, i) => bell(f, i * .2, .035));
       await wait(1700, t);
       gift.hidden = false; gift.classList.add('guarded');
+      // мыши по одной выглядывают из укрытий — войско короля ждёт битву
+      miceSet('out', true, 260); [0, .26, .52, .78].forEach(w => squeak(w));
       await wait(1000, t);
 
       // 2. Барабанная дробь — Мышиный король входит справа, встаёт на задние копыта и выхватывает шпагу
@@ -398,7 +457,10 @@
       await walkTo(nc, X.nc(), 2200, t);
       await stand(nc, true, t);
       shing(); nc.s.sw = -80; await to(nc, { swOn: 1, sw: -30 }, 380, t, easeOut);
-      await wait(500, t);
+      await wait(450, t);
+      // король нападает первым
+      await kingLunge(t);
+      await wait(300, t);
 
       // 4. Три выпада: человек взмахивает к королю, шпаги звенят
       const HINTS = [coarse ? 'Взмахни пальцем к королю: выпад!' : 'Потяни мышью к королю: выпад!', 'Ещё выпад!', 'Последний — выбей шпагу!'];
@@ -419,7 +481,7 @@
         ]);
         const a = swordPts(nc), b = swordPts(king);
         const cx = (a.tx + b.tx) / 2, cy = (a.ty + b.ty) / 2;   // там, где сходятся клинки
-        clang(last ? 1.4 : 1); clashAt(cx, cy, last ? 1.5 : 1);
+        clang(last ? 1.4 : 1); clashAt(cx, cy, last ? 1.5 : 1); miceFlinch();
         if (!last) {
           // король отступает на полшага, оба возвращаются в стойку
           await Promise.all([
@@ -427,9 +489,14 @@
             to(nc, { wob: 0, sw: -30 }, 320, t),
           ]);
           await to(king, { wob: 0, sw: -30 }, 260, t);
+          await wait(250, t);
+          // и сразу отвечает своим выпадом
+          await kingLunge(t);
           await wait(200, t);
           continue;
         }
+        // мыши видят, что король проиграл, и прячутся
+        setTimeout(() => miceSet('out', false, 120), reduce ? 0 : 500);
         // 5. Шпага короля вылетает, крутится и падает на ковёр
         const p = swordPts(king);
         king.s.swOn = 0;
@@ -454,16 +521,12 @@
       }
       stage.style.touchAction = ''; clearTimeout(idleTimer); showMe.hidden = true;
 
-      // 6. Король сдаётся: опускается на четыре копыта, трясёт головой и кланяется головой
+      // 6. Король сдаётся: опускается на четыре копыта и трясёт головой (09.12: без поклона — он не смирился)
       await stand(king, false, t);
       await tween(800, p => { king.s.head = Math.sin(p * Math.PI * 4) * 9 * (1 - p); }, t, x => x);
       await wait(250, t);
-      bell(523.25); bell(783.99, .25);
-      await to(king, { head: 26, tilt: 2.5 }, 700, t);
-      await wait(1100, t);
-      await to(king, { head: 0, tilt: 0 }, 600, t);
 
-      // 7. Отдаёт подарок: встаёт, протягивает копытце — подарок плывёт к Щелкунчику
+      // 7. Отдаёт подарок: протягивает копытце — подарок плывёт к Щелкунчику
       burst(king.s.x * W, H - floorY - goatH * 0.5, 20);
       await to(king, { reach: 1 }, 160, t, x => x);
       gift.classList.remove('guarded'); shimmer();
@@ -471,45 +534,51 @@
       sparks(g0, H - floorY - giftH * 0.6, g1, H - floorY - giftH * 0.6, 14);
       await tween(1400, p => { giftX = g0 + (g1 - g0) * p; giftLift = Math.sin(p * Math.PI) * H * 0.16; placeGift(); }, t);
       thud();
-      await wait(500, t);
+      await wait(400, t);
       burst(king.s.x * W, H - floorY - goatH * 0.5, 18);
       await to(king, { reach: 0 }, 160, t, x => x);
-
-      // 8. Король уходит направо
-      roll(6, .1);
-      await walkTo(king, 1.35, 2400, t);
-      king.s.alpha = 0;
-
-      // 9. Щелкунчик прячет шпагу, опускается, кланяется зрителю
+      // Щелкунчик прячет шпагу
       shing(); await to(nc, { swOn: 0, sw: -80 }, 300, t);
-      await stand(nc, false, t);
-      nc.s.wag = 1; await wait(600, t); nc.s.wag = 0;
-      await to(nc, { head: 10 }, 400, t);
-      bell(659.25); bell(987.77, 0.25);
-      await to(nc, { bow: 1, head: 14 }, 260, t);
-      await wait(1100, t);
-      await to(nc, { bow: 0, head: 4 }, 260, t);
-      await wait(300, t);
 
-      // 10. Коснуться подарка — Щелкунчик открывает его копытцем
+      // 8. Король убегает — но у края оборачивается и напоследок колдует (09.12, история: Щелкунчика заколдовали после битвы)
+      roll(6, .05);
+      await walkTo(king, 0.8, 1100, t);   // у края, но не за занавеской — чтобы было видно, кто колдует
+      await to(king, { face: -1 }, 320, t);
+      showHint('Мышиный король напоследок колдует', W / 2, H * 0.1);
+      burst(king.s.x * W, H - floorY - goatH * 0.5, 20);
+      await to(king, { reach: 1 }, 160, t, x => x);
+      tone(98, 2.4, .05, 'sawtooth', 0, 82); noise(1.6, .04, 300, 1200, 0, 1.5);
+      const hx = king.s.x * W - king.w * 0.34, hy = H - floorY - goatH * 0.62;
+      sparks(hx, hy, nc.s.x * W, H - floorY - goatH * 0.6, 22);
+      await wait(900, t);
+      // Щелкунчик деревенеет снизу вверх: древесные искры ползут по нему, цвет уходит в дерево, он замирает
+      flash.style.opacity = .35; setTimeout(() => { flash.style.opacity = 0; }, 160);
+      nc.stone = true; nc.el.classList.add('wooden');
+      await tween(2200, p => {
+        if (Math.random() < .5) burst(nc.s.x * W + (Math.random() - .5) * nc.w * .5, H - floorY - goatH * p * .95, 2, 22, 'wood');
+      }, t, x => x);
+      burst(king.s.x * W, H - floorY - goatH * 0.5, 16);
+      await to(king, { reach: 0 }, 160, t, x => x);
+      hideHint();
+      roll(5, .05);
+      await walkTo(king, 1.35, 1100, t);
+      king.s.alpha = 0;
+      await wait(500, t);
+
+      // 9. Коснуться подарка — он открывается сам: Щелкунчик теперь деревянная игрушка
       showHint('Коснись подарка', giftX, H - floorY - giftH * 2.4);
       giftHit.style.left = (giftX - giftW * 0.7) + 'px'; giftHit.style.width = giftW * 1.4 + 'px';
       giftHit.style.top = (H - floorY - giftH * 1.2) + 'px'; giftHit.style.height = giftH * 1.4 + 'px';
       await new Promise(res => { giftResolve = res; giftHit.hidden = false; });
       hideHint(); giftHit.hidden = true;
-      burst(nc.s.x * W, H - floorY - goatH * 0.5, 14);
-      await to(nc, { reach: 1 }, 220, t);
+      burst(giftX, H - floorY - giftH * 0.6, 14);
       tone(220, .25, .06, 'triangle');
-      await wait(400, t);
+      await wait(300, t);
       giftImg.src = 'assets/gift_ajar.webp'; tone(520, .2, .04, 'triangle');
       await wait(420, t);
       giftImg.src = 'assets/gift_open.webp'; gift.classList.add('opened');
       [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => bell(f, i * .14, .05));
-      await wait(900, t);
-      burst(nc.s.x * W, H - floorY - goatH * 0.5, 12); await to(nc, { reach: 0, wag: 1 }, 220, t);
-      await wait(600, t);
-      to(nc, { wag: 0 }, 1500, t).catch(() => {});
-
+      await wait(1100, t);
       // 11. Попап: подарок, слово дня, фраза
       saveWord(); renderPhrase();
       reward.hidden = false;
@@ -518,15 +587,15 @@
   }
 
   // ── Данные окна: для окна участницы меняются только они ──
-  // Окно 17 свободно: подарок от Алины (обои). Если окно займёт участница — заменить gift и from.
+  // Окно Маргариты, студия массажа лица MyFace (vk.ru/myface51). Подарок — из её сообщения 09.12: −500 ₽ на лёгкий, средний или глубокий массаж лица. Срок — до 31.01.2027 (Алина, 09.12).
   const DAY = {
     date: 17, word: 'каждый',
     gift: {
-      title: 'Подарок дня: обои «Мышиный король»', lead: 'Король проиграл битву и отдал подарок. Обои на заставку телефона.', how: 'и поставь на заставку телефона',
-      art: 'assets/wallpaper_thumb.jpg', artAlt: 'Обои: Мышиный король в комнате с игрушечным войском',
-      cta: { text: 'Скачать обои', href: 'assets/wallpaper.jpg', download: 'Обои — Мышиный король.jpg' },
+      title: 'Подарок дня: скидка 500 ₽ на массаж лица', lead: 'На лёгкий, средний или глубокий массаж. До 31 января 2027.', how: 'и пришли ей слово дня',
+      art: 'assets/wallpaper_thumb.jpg', artAlt: 'Мышиный король в комнате с игрушечным войском',
+      cta: { text: 'Написать Маргарите', href: 'https://vk.ru/myface51' },
     },
-    from: { name: 'Алины Кругликовой', initials: 'АК', role: 'Делаю сайты и оформление ВК', link: 'https://vk.ru/club226666043', linkText: 'Посмотреть мои работы' },
+    from: { name: 'Маргариты', initials: 'М', role: 'Студия массажа лица MyFace, Мурманск', link: 'https://vk.ru/myface51', linkText: 'Сообщество студии ВК' },
   };
 
   // ── Попап подарка ──
@@ -536,7 +605,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('giftHow').textContent = g.how || '';
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
