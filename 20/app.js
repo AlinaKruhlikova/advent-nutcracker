@@ -47,7 +47,7 @@
 
   // кнопка-невидимка над скорлупкой
   const boatHit = document.createElement('button');
-  boatHit.type = 'button'; boatHit.className = 'boat-hit'; boatHit.hidden = true; boatHit.setAttribute('aria-label', 'Коснуться скорлупки ореха');
+  boatHit.type = 'button'; boatHit.className = 'boat-hit'; boatHit.hidden = true; boatHit.setAttribute('aria-label', 'Коснуться сахарного кораблика');
   stage.appendChild(boatHit);
 
   // Фактура скорлупы грецкого ореха: тёмная основа и плотные извилистые золотые валики с тенью и бликом (узор с зерном — всегда одинаковый)
@@ -281,7 +281,7 @@
     // Принц: в лодке — между стенкой и бортом, качается вместе с ней
     let ax = pr.x, ay = pr.y, rot = 0;
     if (pr.inBoat) {
-      const a = rock * Math.PI / 180, ox = -bw * .03, oy = bh * .16;
+      const a = rock * Math.PI / 180, ox = -bw * .03, oy = bh * .26;
       ax = boat.x + ox * Math.cos(a) - oy * Math.sin(a); ay = boat.y + bob + ox * Math.sin(a) + oy * Math.cos(a); rot = rock;
     }
     const breathe = reduce || prince.dataset.pose !== 'stand' ? 1 : 1 + Math.sin(t * 1.7) * .007;
@@ -289,7 +289,7 @@
   }
 
   // ── Река: лимонад тает из снега под пальцем, течёт, пузырится ──
-  const HULL = new Path2D('M14 66 C 70 98, 330 92, 388 58 C 384 120, 330 176, 205 182 C 80 184, 22 130, 14 66 Z');
+  const HULL = new Path2D('M8 33 L48 55 L88 68 L128 74 L168 75 L208 70 L236 63 L268 62 L308 68 L348 66 L380 53 L390 29 L384 89 L369 121 L342 153 L310 169 L256 182 L119 169 L86 153 L52 121 L32 89 L19 57 Z');
   let frontDirty = false;
   function drawRiver(now, dt) {
     const c = rctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, river.width, river.height);
@@ -368,7 +368,7 @@
       }
       // свет фонарика лодки на воде
       if (boat.afloat > 0) {
-        const lx = boat.x + bw * .47, ly = boat.y + bh * .12, rg = g.createRadialGradient(lx, ly, 0, lx, ly, bw * .5);
+        const lx = boat.x - bw * .525, ly = boat.y + bh * .12, rg = g.createRadialGradient(lx, ly, 0, lx, ly, bw * .5);
         rg.addColorStop(0, 'rgba(255, 240, 190, .35)'); rg.addColorStop(1, 'rgba(255, 240, 190, 0)');
         g.globalAlpha = boat.afloat; g.fillStyle = rg; g.fillRect(lx - bw * .5, ly - bw * .2, bw, bw * .4);
       }
@@ -656,7 +656,7 @@
 
       // 2. Коснуться скорлупки ореха Кракатук — она вырастает в лодку
       state.phase = 'shell';
-      showHint(coarse ? 'Коснись золотой скорлупки' : 'Нажми на золотую скорлупку', boat.x, boat.y - bh * .9);
+      showHint(coarse ? 'Коснись сахарного кораблика' : 'Нажми на сахарный кораблик', boat.x, boat.y - bh * .9);
       boatHit.hidden = false; nudge();
       await new Promise(res => { tapResolve = res; actResolve = res; });
       actResolve = null; clearTimeout(idleTimer); showMe.hidden = true;
@@ -669,7 +669,7 @@
       boatEl.classList.add('lit'); bell(1567.98, 0, .04);
       await wait(400, t);
       // Принц запрыгивает в лодку
-      const inX = boat.x - bw * .03, inY = boat.y + bh * .16;
+      const inX = boat.x - bw * .03, inY = boat.y + bh * .26;
       await jump(inX, inY, t, 800);
       pr.inBoat = true; prince.classList.add('in-boat'); pr.jx = pr.jy = 0;
       boat.rock = -3; tween(600, p => { boat.rock = -3 * (1 - p); }, t).catch(() => {});
@@ -716,7 +716,7 @@
       // выпрыгивает на площадь
       const fX = X().prFloor * W;
       pr.inBoat = false; prince.classList.remove('in-boat');
-      const a0 = { x: boat.x - bw * .03, y: boat.y + bh * .16 }; pr.x = a0.x; pr.y = a0.y;
+      const a0 = { x: boat.x - bw * .03, y: boat.y + bh * .26 }; pr.x = a0.x; pr.y = a0.y;
       await jump(fX, floorY, t, 800);
       pr.jx = pr.jy = 0; burst(fX, floorY, 8, 30, 'candy');
       // лодка снова становится маленькой скорлупкой ореха — не спорит с замком
@@ -786,7 +786,7 @@
   const DAY = {
     date: 20, word: 'свет',
     gift: {
-      title: 'Подарок дня: обои «Путь в страну сладостей»', lead: 'Принц приплыл в страну сладостей на ореховой лодочке. Обои на заставку телефона.', how: 'и поставь на заставку телефона',
+      title: 'Подарок дня: обои «Путь в страну сладостей»', lead: 'Принц приплыл в страну сладостей на сахарном кораблике. Обои на заставку телефона.', how: 'и поставь на заставку телефона',
       art: 'assets/wallpaper_thumb.jpg', artAlt: 'Обои: коза-Принц у ореховой лодочки перед замком страны сладостей',
       cta: { text: 'Скачать обои', href: 'assets/wallpaper.jpg', download: 'Обои — Путь в страну сладостей.jpg' },
     },

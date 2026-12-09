@@ -580,8 +580,11 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 .boat.shine .boat-glow { opacity: 1; animation: boat-shine 1.8s ease-in-out infinite; }
 @keyframes boat-shine { 50% { opacity: .55; } }
 .river-front { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; pointer-events: none; }
-.boat .lamp-halo { opacity: 0; transition: opacity .8s var(--ease); }
-.boat.lit .lamp-halo { opacity: 1; animation: lamp 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+/* картинка лодки в рамке 400×200: корпус 14…388 по ширине, дно 182, ватерлиния 118 */
+.boat-img { position: absolute; left: -28%; top: -111.4%; width: 151.8%; height: 204.8%; max-width: none; user-select: none; }
+/* свет фонаря на корме (точка −10, 5 в рамке 400×200) */
+.boat .lamp-halo { position: absolute; left: -12.5%; top: -17.5%; width: 20%; height: 40%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 246, 216, .9), rgba(255, 210, 122, .45) 45%, rgba(255, 176, 64, 0)); mix-blend-mode: screen; opacity: 0; transition: opacity .8s var(--ease); }
+.boat.lit .lamp-halo { opacity: 1; animation: lamp 2.4s ease-in-out infinite; }
 @keyframes lamp { 50% { transform: scale(1.18); } }
 .pennant { transform-box: fill-box; transform-origin: 0 50%; animation: flag 1.6s ease-in-out infinite; }
 @keyframes flag { 50% { transform: scaleX(.86) skewY(4deg); } }
