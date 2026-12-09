@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Адвент «Щелкунчик» — всё для участниц</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="kit.css">
+</head>
+<body>
+<header class="hero wrap">
+  <p class="kicker">Адвент «Щелкунчик» · 13–24 декабря · Мурманск</p>
+  <h1>Как рассказать про адвент у&nbsp;себя</h1>
+  <p class="lead">План сторис с&nbsp;11 по&nbsp;28 декабря, готовые тексты и&nbsp;шаблоны в&nbsp;стиле адвента. Бери как есть или пиши своими словами: здесь всё, что нужно, в&nbsp;одном месте.</p>
+  <div class="actions">
+    <a class="btn" href="advent-stories.zip" download="Шаблоны сторис — адвент Щелкунчик.zip">Скачать все шаблоны · 7&nbsp;МБ</a>
+    <a class="btn ghost" id="siteLink" target="_blank" rel="noopener">Открыть адвент</a>
+  </div>
+</header>
+
+<main>
+  <section class="wrap block">
+    <h2>Коротко об&nbsp;адвенте</h2>
+    <p class="sub">Его придумала и&nbsp;собрала Алина Кругликова, веб-дизайнер из&nbsp;Мурманска. Подарки в&nbsp;окна положили мастера и&nbsp;студии нашего города.</p>
+    <ul class="facts">
+      <li><b>12 окон</b><span>с&nbsp;13 по&nbsp;24 декабря, каждое утро в&nbsp;9:00</span></li>
+      <li><b>Сказка пальцем</b><span>в&nbsp;каждом окне маленькое представление на&nbsp;пару минут</span></li>
+      <li><b>Подарок дня</b><span>скидка или услуга от&nbsp;автора окна</span></li>
+      <li><b>Розыгрыш 25&nbsp;декабря</b><span>для тех, кто соберёт фразу из&nbsp;12&nbsp;слов</span></li>
+    </ul>
+  </section>
+
+  <section class="wrap block">
+    <h2>План сторис по&nbsp;дням</h2>
+    <p class="sub">Тексты в&nbsp;квадратных скобках замени на&nbsp;свои. Ссылку на&nbsp;адвент ставь стикером «Ссылка» в&nbsp;каждой сторис: <span class="nowrap" id="siteShort"></span></p>
+    <ol class="plan" id="plan"></ol>
+  </section>
+
+  <section class="wrap block">
+    <h2>Шаблоны по&nbsp;дням</h2>
+    <p class="sub">«Завтра» — накануне, с&nbsp;загадкой и&nbsp;силуэтом героя. «Открыто» — утром в&nbsp;день окна. Внизу шаблона оставлено место для твоего текста и&nbsp;стикера со&nbsp;ссылкой.</p>
+    <ul class="days" id="days"></ul>
+  </section>
+
+  <section class="wrap block">
+    <h2>Общие шаблоны</h2>
+    <ul class="common" id="common"></ul>
+  </section>
+
+  <section class="wrap block">
+    <h2>Чтобы сработало</h2>
+    <ul class="tips">
+      <li><b>Отмечай автора окна дня.</b> Так твои подписчики узнают про других мастеров, а их подписчики про тебя. Ссылки на&nbsp;всех авторов есть в&nbsp;списке шаблонов выше.</li>
+      <li><b>Лучше всего смотрят запись экрана.</b> Пройди окно с&nbsp;телефона и&nbsp;запиши экран: 15–30 секунд сказки цепляют сильнее картинки.</li>
+      <li><b>Не называй слово дня.</b> Ради него человек и&nbsp;открывает окно. На&nbsp;записи экрана закрой слово стикером или обрежь видео до&nbsp;окна с&nbsp;подарком.</li>
+      <li><b>Свой подарок напоминай вечером.</b> Сколько человек уже написали слово, что они выбрали — это живее, чем повтор утренней сторис.</li>
+      <li><b>Окна не&nbsp;закрываются.</b> Если день пропущен, окно можно пройти позже: все прошлые окна остаются открытыми.</li>
+    </ul>
+    <p class="ask">Что-то не&nbsp;открывается или есть вопрос — пиши Алине: <a id="askLink" target="_blank" rel="noopener">сообщество в&nbsp;ВК</a></p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="kit.js"></script>
+</body>
+</html>
