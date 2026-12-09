@@ -86,6 +86,7 @@
     tb.h = ph * .56; tb.w = tb.h * 520 / 465; tb.x = W * (P ? .68 : .52);
     tb.top = floorY - tb.h; tb.surf = tb.top + tb.h * .13; tb.front = tb.top + tb.h * .26;
     Object.assign(table.style, { left: tb.x - tb.w / 2 + 'px', top: tb.top + 'px', width: tb.w + 'px', height: tb.h + 'px' });
+    { const sw = tb.w * .62, sh = tb.h * .09; Object.assign($('tableShadow').style, { left: tb.x - sw / 2 + 'px', top: floorY - sh * .55 + 'px', width: sw + 'px', height: sh + 'px' }); }
     // посуда в заднем ряду стола, чашечка у передней кромки посередине
     const back = tb.top + tb.h * .15;
     placeTreat('choc', tb.x - tb.w * .31, tb.h * .42, back);
@@ -286,11 +287,36 @@
     const im = poseImg(k, p); if (!okImg(im)) return;
     const h = hd * im.naturalHeight / 820, w = h * im.naturalWidth / im.naturalHeight;
     dctx.save(); dctx.translate(fx, fy); dctx.rotate(D.rot); dctx.scale(sxv, 1);
-    dctx.globalAlpha = a * D.alpha; dctx.shadowColor = 'rgba(20, 6, 12, .7)'; dctx.shadowBlur = 22;
+    dctx.globalAlpha = a * D.alpha;   // 09.12: без тёмного ореола вокруг фигуры — он и давал «яркую тень»
     dctx.drawImage(im, -w / 2, -h, w, h); dctx.restore();
   }
-  function drawDream(t, dt) {
-    dctx.setTransform(dpr, 0, 0, dpr, 0, 0); dctx.clearRect(0, 0, W, H);
+  // 09.12: тень под опорной ногой. FOOT — середина и полуширина опоры у низа рисунка (доли ширины), замерено по картинкам.
+  // Нога почти никогда не в центре рисунка — тень по центру и давала «парение».
+  const FOOT = {
+    choc: { main: [.435, .17], side: [.6, .3], spin: [.435, .13], twirl: [.48, .09], bow: [.35, .33] },
+    coffee: { main: [.435, .19], side: [.47, .22], spin: [.485, .05], bow: [.465, .08] },
+    tea: { main: [.39, .08], side: [.325, .04], spin: [.39, .04], up: [.345, .04], bow: [.42, .07] },
+  };
+  function footShadow(p, a, fx, floor, hd, sxv) {
+    if (a <= .01) return;
+    const im = poseImg(D.k, p); if (!okImg(im)) return;
+    const f = (FOOT[D.k] || {})[p] || [.5, .1];
+    const h = hd * im.naturalHeight / 820, w = h * im.naturalWidth / im.naturalHeight;
+    const up = Math.min(1, D.lift * 4), k = 1 - up * .6;
+    const cx = fx + (f[0] - .5) * w * sxv, rx = Math.max(f[1] * w * Math.abs(sxv), hd * .035) * 1.25 * (1 + up * .4);
+    dctx.save(); dctx.globalAlpha = a * D.alpha;
+    // общая мягкая тень фигуры — светлая и широкая
+    let g = dctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    dctx.translate(fx, floor); dctx.scale(hd * .17, hd * .028);
+    g.addColorStop(0, `rgba(40, 12, 16, ${.2 * k})`); g.addColorStop(1, 'rgba(40, 12, 16, 0)');
+    dctx.fillStyle = g; dctx.beginPath(); dctx.arc(0, 0, 1, 0, 6.283); dctx.fill(); dctx.restore();
+    // плотная тень прямо под ногой: при прыжке бледнеет и расплывается
+    dctx.save(); dctx.globalAlpha = a * D.alpha; dctx.translate(cx, floor); dctx.scale(rx, hd * .016 * (1 + up * .3));
+    g = dctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, `rgba(30, 8, 12, ${.55 * k})`); g.addColorStop(.6, `rgba(30, 8, 12, ${.25 * k})`); g.addColorStop(1, 'rgba(30, 8, 12, 0)');
+    dctx.fillStyle = g; dctx.beginPath(); dctx.arc(0, 0, 1, 0, 6.283); dctx.fill(); dctx.restore();
+  }
+  function drawDream(t, dt) {    dctx.setTransform(dpr, 0, 0, dpr, 0, 0); dctx.clearRect(0, 0, W, H);
     if (!D.on) { trail.length = 0; return; }
     const hd = dreamH(), floor = dreamFloor(), fx = D.x * W, fy = floor - D.lift * hd + (reduce ? 0 : Math.sin(t * 2.4) * hd * .006);
     // прожектор: страна по краям темнее, танцовщица в светлом пятне
@@ -301,11 +327,11 @@
     const g = dctx.createRadialGradient(fx, floor, 0, fx, floor, hd * .5);
     g.addColorStop(0, 'rgba(255, 236, 190, .28)'); g.addColorStop(1, 'rgba(255, 236, 190, 0)');
     dctx.globalAlpha = D.alpha; dctx.fillStyle = g; dctx.fillRect(fx - hd * .5, floor - hd * .5, hd, hd);
-    dctx.fillStyle = 'rgba(30, 10, 12, .32)'; dctx.beginPath(); dctx.ellipse(fx, floor, hd * .16 * (1 - D.lift), hd * .025, 0, 0, 6.283); dctx.fill();
     dctx.globalAlpha = 1;
     // поворот: при смене стороны рисунок «разворачивается» через ребро; во вращении — полный оборот
     const side = D.sxFrom + (D.sx - D.sxFrom) * D.sxMix;
     const sxv = (Math.abs(side) < .12 ? .12 * Math.sign(side || 1) : side) * D.turn;
+    footShadow(D.prev, 1 - D.mix, fx, floor, hd, sxv); footShadow(D.pose, D.mix, fx, floor, hd, sxv);
     drawPose(D.k, D.prev, 1 - D.mix, fx, fy, hd, sxv);
     drawPose(D.k, D.pose, D.mix, fx, fy, hd, sxv);
     // искры за танцовщицей
@@ -591,7 +617,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href;
     $('giftHow').textContent = g.how || '';
