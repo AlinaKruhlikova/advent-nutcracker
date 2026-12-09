@@ -315,7 +315,7 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 @media (min-width: 992px) {
   .page { padding: 0 var(--s5); max-width: calc(1120px + 2 * var(--s5)); }
   .intro { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s4); padding: var(--s5) 0 var(--s4); }
-  .intro h1 { grid-column: 1 / 8; }
+  .intro h1 { grid-column: 1 / -1; }
   .lead { grid-column: 1 / 8; }
   .stage { aspect-ratio: 16 / 9; width: min(100%, calc((100svh - 64px) * 16 / 9)); }
   .reward { grid-template-columns: repeat(12, 1fr); column-gap: var(--s4); row-gap: var(--s3); }
