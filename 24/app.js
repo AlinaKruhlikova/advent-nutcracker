@@ -46,6 +46,7 @@
   const CAST = [15, 18, 14, 16, 19, 17, 13]; // по одному: Мари, Принц, Дроссельмейер, Щелкунчик, Снежинка, Мышиный король, Коза
   const loadImg = src => { const im = new Image(); im.decoding = 'async'; im.src = src; return im; };
   const IM = { hall: loadImg('assets/hall.webp'), dark: loadImg('assets/hall_dark.webp') };
+  const BELLS = ['pink', 'gold', 'pearl'].map(n => loadImg(`assets/bell_${n}.webp`));
   for (const k of Object.keys(META)) IM[k] = loadImg(`assets/${k}.webp`);
   // cast_N — герой окна N стоя на задних копытах, все высотой 640 px (13, 20, 22, 23 — стоящие позы из своих окон)
   CAST.forEach(d => { IM['g' + d] = loadImg(`assets/cast_${d}.webp`); });
@@ -327,8 +328,7 @@
     }
     c.globalAlpha = 1;
   }
-  // драже-колокольчик: глянцевая конфета на тонкой нитке
-  const DROP_COL = [['#F7C6D4', '#D9708F'], ['#F6DA97', '#C9963E'], ['#FBF1E6', '#D7B9A8']];
+  // колокольчики Феи Драже на тонкой нитке: розовый, золотой, жемчужный по кругу
   function drawDrops(c, t) {
     const a = live.drops; if (a <= .01) return;
     const lit = mode === 'game' ? PHRASES[cur.ph].drop[cur.n] : -1;
@@ -338,17 +338,14 @@
       const R = L.R * (i === lit ? 1 + .06 * Math.sin(t * 5) : 1);
       const len = yy - R;
       c.save(); c.globalAlpha = a; c.translate(d.x, 0); c.rotate(swing * (len > 0 ? len / Math.max(1, d.y) : 0) * .5);
-      c.strokeStyle = 'rgba(242, 198, 107, .5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, yy - R); c.stroke();
+      c.strokeStyle = 'rgba(242, 198, 107, .5)'; c.lineWidth = 1; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, yy - R * 1.2); c.stroke();
       if (i === lit) {
         const g = c.createRadialGradient(0, yy, R * .5, 0, yy, R * 2.6);
         g.addColorStop(0, `rgba(255, 214, 228, ${.55 + .25 * Math.sin(t * 5)})`); g.addColorStop(1, 'rgba(255, 190, 215, 0)');
         c.fillStyle = g; c.fillRect(-R * 2.6, yy - R * 2.6, R * 5.2, R * 5.2);
       }
-      const [c1, c2] = DROP_COL[i % 3];
-      const body = c.createRadialGradient(-R * .35, yy - R * .4, R * .1, 0, yy, R);
-      body.addColorStop(0, '#FFFFFF'); body.addColorStop(.25, c1); body.addColorStop(1, c2);
-      c.fillStyle = body; c.beginPath(); c.ellipse(0, yy, R, R * .92, 0, 0, 6.283); c.fill();
-      c.strokeStyle = 'rgba(255, 240, 220, .5)'; c.lineWidth = 1; c.stroke();
+      const im = BELLS[i % 3];
+      if (okImg(im)) { const bh = R * 2.5, bw = bh * im.naturalWidth / im.naturalHeight; c.drawImage(im, -bw / 2, yy - R * 1.25, bw, bh); }
       c.restore();
     });
   }
@@ -412,7 +409,7 @@
 
   // ── Игра «повтори за огоньком»: проиграть нельзя ──
   let idleTimer = null, phraseDone = null;
-  function idle() { clearTimeout(idleTimer); showMe.hidden = true; idleTimer = setTimeout(() => { if (mode === 'game') { hintTop('Нажимай на драже, которое светится'); showMe.hidden = false; } }, 7000); }
+  function idle() { clearTimeout(idleTimer); showMe.hidden = true; idleTimer = setTimeout(() => { if (mode === 'game') { hintTop('Нажимай на колокольчик, который светится'); showMe.hidden = false; } }, 7000); }
   function dropAt(x, y) {
     let best = -1, bd = 1e9;
     drops.forEach((d, i) => { const dd = Math.hypot(x - d.x, y - d.y); if (dd < L.R + 12 && dd < bd) { bd = dd; best = i; } });
@@ -548,7 +545,7 @@
 
       // 2. Игра: три фразы мотива
       stage.classList.add('playing'); mode = 'game';
-      hintTop('Нажимай на драже, которое светится'); idle();
+      hintTop('Нажимай на колокольчик, который светится'); idle();
       await new Promise(res => { phraseDone = res; });
       if (!alive(t)) return;
       finale(t);
@@ -623,11 +620,12 @@
   }
 
   // ── Данные окна ──
-  // Окно Ирины Лелис, сообщество vk.ru/club207079017 (Алина 08.12). [ЖДЁМ от Алины] подарок Иры (что, кому, срок) — пока стоит заглушка.
+  // Окно Ирины Лелис, сообщество vk.ru/club207079017. Подарок — из её голосовых 08.12: −500 ₽ на любую процедуру + профессиональный уход.
+  // [УТОЧНИТЬ] скидка на обучение (2 000 или 3 000 ₽) — Алина решает, ставить ли; срок скидки.
   const DAY = {
     date: 24, word: 'сказку',
     gift: {
-      title: 'Подарок от Ирины Лелис', lead: 'Условия подарка появятся здесь.', how: 'Напиши Ирине и пришли слово дня',
+      title: 'Подарок дня: скидка 500 ₽ на любую процедуру', lead: 'И профессиональный уход в подарок.', how: 'и пришли ей слово дня',
       art: 'assets/gift_art.jpg', artAlt: 'Фея Драже в бальном зале',
       cta: { text: 'Написать Ирине', href: 'https://vk.ru/club207079017' },
     },
@@ -640,17 +638,18 @@
     prizes: [
       { what: 'Маникюр с&nbsp;гель-лаком', from: 'от Карины Никитиной' },
       { what: 'Ассорти сырников, 1,5&nbsp;кг', from: 'от Лины' },
+      { what: 'Скидка 2&nbsp;000&nbsp;₽ на&nbsp;фотодень или съёмку до&nbsp;31&nbsp;марта 2027', from: 'от Марии Махининой' },
     ],
   };
   // Авторы окон. link: null — ссылки ещё нет, имя показываем без ссылки
   const AUTHORS = [
     { d: 13, win: 'Занавес', who: 'Алина Кругликова', what: 'сайты и оформление ВК', link: 'https://vk.ru/club226666043' },
     { d: 14, win: 'Ёлка растёт', who: 'Дарья', what: 'фотопроекты', link: 'https://vk.ru/fotoproekty051' },
-    { d: 15, win: 'Щелкунчик для Мари', who: 'Эвелина', what: 'депиляция', link: null },
+    { d: 15, win: 'Щелкунчик для Мари', who: 'Эвелина Гольдман', what: 'мастер депиляции', link: 'https://vk.ru/evelina.gold' },
     { d: 16, win: 'Полночь', who: 'Анастасия Мироненко', what: 'игра «Денежный поток»', link: 'https://vk.ru/stu_mironenko_biz' },
-    { d: 17, win: 'Битва с Мышиным королём', who: 'Студия массажа', what: 'массаж', link: null },
+    { d: 17, win: 'Битва с Мышиным королём', who: 'Студия MyFace', what: 'массаж лица', link: 'https://vk.ru/myface51' },
     { d: 18, win: 'Превращение', who: 'Карина Никитина', what: 'маникюр и педикюр', link: 'https://vk.ru/rina.nogti' },
-    { d: 19, win: 'Вальс снежных хлопьев', who: 'Груминг-салон', what: 'груминг', link: null },
+    { d: 19, win: 'Вальс снежных хлопьев', who: 'PetLove', what: 'груминг-студия', link: 'https://vk.ru/petlove51' },
     { d: 20, win: 'Путь в страну сладостей', who: '«Нет волос и точка»', what: 'студия эстетики', link: 'https://vk.ru/netvolositochka' },
     { d: 21, win: 'Шоколад, кофе, чай', who: 'Лина', what: 'полуфабрикаты', link: 'https://vk.ru/lina_vkusno' },
     { d: 22, win: 'Вальс цветов', who: 'Мария Махинина', what: 'семейный фотограф', link: 'https://vk.ru/marymakhininaph' },
