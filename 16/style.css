@@ -1,4 +1,4 @@
-﻿/* Адвент «Щелкунчик» — окно 14 декабря «Ёлка растёт» (основа — окно 13, правила окна 14 — в конце файла).
+/* Адвент «Щелкунчик» — окно 14 декабря «Ёлка растёт» (основа — окно 13, правила окна 14 — в конце файла).
    Шкала отступов: 4 / 8 / 16 / 24 / 40 / 64 (шаг ×1,5–2).
    Сетка: телефон — поля 16; от 992 px — контейнер 1120, 12 колонок, промежуток 24.
    Кегли: 13 (служебные), 16 (текст), заголовок clamp 28–44. Буква дня — графика. */
@@ -315,7 +315,7 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 @media (min-width: 992px) {
   .page { padding: 0 var(--s5); max-width: calc(1120px + 2 * var(--s5)); }
   .intro { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--s4); padding: var(--s5) 0 var(--s4); }
-  .intro h1 { grid-column: 1 / 8; }
+  .intro h1 { grid-column: 1 / -1; }
   .lead { grid-column: 1 / 8; }
   .stage { aspect-ratio: 16 / 9; width: min(100%, calc((100svh - 64px) * 16 / 9)); }
   .reward { grid-template-columns: repeat(12, 1fr); column-gap: var(--s4); row-gap: var(--s3); }
