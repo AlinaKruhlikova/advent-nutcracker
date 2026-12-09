@@ -45,7 +45,8 @@
       bd.style.objectPosition = portrait() ? '12% 50%' : '42% 50%';  // на телефоне видна ёлка
       floorY = H - py(0.865);                                // копыта — на середине паркета
     }
-    giftH = Hs * (portrait() ? 0.15 : 0.18);
+    else stage.querySelector('.backdrop').style.objectPosition = portrait() ? '14% 50%' : '';   // на телефоне видна маленькая ёлка
+    giftH = Hs * (portrait() ? 0.11 : 0.125);                // подарок под маленькой ёлкой — по размеру ёлки, не больше её
     giftW = giftH * (332 / 311);
     gift.style.width = giftW + 'px'; gift.style.height = giftH + 'px';
     placeGift(); placeGlows();
@@ -53,14 +54,16 @@
   // Где стоят герои (доля ширины сцены, центр)
   const X = {
     start: () => variant === 'A' ? (portrait() ? -0.25 : 0.1) : -0.12,   // в А — из-за кулисы
-    goat: () => portrait() ? 0.5 : 0.44,
-    tree: () => variant === 'A' ? (portrait() ? 0.17 : 0.33) : (portrait() ? 0.14 : 0.19),
+    goat: () => portrait() ? 0.6 : 0.52,   // на компьютере правее: подарок отодвинут от нарисованной зелёной коробки
+    tree: () => variant === 'A' ? (portrait() ? 0.17 : 0.33) : imgMap ? Math.max(0.1, imgMap(305, 0).x / W) : (portrait() ? 0.14 : 0.29),   // справа от маленькой ёлки, там же, куда подарок прилетает в окне 14
   };
 
   // ── Огоньки дома: точки пламени на картинке гостиной 1150 × 766 (по порядку, как их зажигает огонёк) ──
+  // Ёлка в 13 — та же маленькая, с которой начинается окно 14 (там она вырастает): масштаб 0,32 от основания ствола (205, 548)
+  const TK = 0.32, tp = (x, y) => [205 + (x - 205) * TK, 548 + (y - 548) * TK];
   const LIGHTS = [
-    [42, 380, 'c'], [107, 242, 'c'], [142, 128, 'c'], [230, 312, 'c'], [350, 338, 'c'], [306, 178, 'c'], [327, 175, 'c'], [261, 75, 'c'],
-    [207, 45, 'star'], [597, 262, 'c'], [624, 248, 'c'], [651, 262, 'c'], [880, 150, 'c'], [1126, 150, 'c'], [1050, 455, 'big'],
+    ...[[42, 380], [107, 242], [142, 128], [230, 312], [350, 338], [306, 178], [327, 175], [261, 75]].map(([x, y]) => [...tp(x, y), 'c', TK + .25]),
+    [...tp(207, 45), 'star', TK + .2], [597, 262, 'c'], [624, 248, 'c'], [651, 262, 'c'], [880, 150, 'c'], [1126, 150, 'c'], [1050, 455, 'big'],
   ];
   const glowEls = LIGHTS.map(([, , k]) => { const g = document.createElement('span'); g.className = 'cglow' + (k === 'c' ? '' : ' ' + k); cglows.appendChild(g); return g; });
   let imgMap = null;
@@ -69,7 +72,7 @@
     const op = getComputedStyle(bd).objectPosition.split(' ').map(v => parseFloat(v) / 100);
     const sc = Math.max(W / 1150, H / 766), ox = (W - 1150 * sc) * (isNaN(op[0]) ? .5 : op[0]), oy = (H - 766 * sc) * (isNaN(op[1]) ? .5 : op[1]);
     imgMap = (x, y) => ({ x: ox + x * sc, y: oy + y * sc });
-    LIGHTS.forEach(([x, y, k], i) => { const p = imgMap(x, y), d = (k === 'big' ? 190 : k === 'star' ? 120 : 46) * sc; Object.assign(glowEls[i].style, { left: p.x + 'px', top: p.y + 'px', width: d + 'px', height: d + 'px' }); });
+    LIGHTS.forEach(([x, y, k, m = 1], i) => { const p = imgMap(x, y), d = (k === 'big' ? 190 : k === 'star' ? 120 : 46) * sc * m; Object.assign(glowEls[i].style, { left: p.x + 'px', top: p.y + 'px', width: d + 'px', height: d + 'px' }); });
     // снег за окном: стекло 383…745 × 0…368
     const a = imgMap(383, 0), b = imgMap(745, 368), dpr = Math.min(2, devicePixelRatio || 1);
     Object.assign(winsnow.style, { left: a.x + 'px', top: a.y + 'px', width: b.x - a.x + 'px', height: b.y - a.y + 'px' });
@@ -166,11 +169,13 @@
 
   // ── Коробка ──
   let giftX = 0, giftLift = 0;
+  // подарок стоит на полу у самой ёлки (у стены), а не на авансцене рядом с козой
+  const gFloor = () => (variant !== 'A' && imgMap) ? Math.max(floorY, H - imgMap(305, 566).y) : floorY;
   function placeGift() {
-    gift.style.transform = `translate(${giftX - giftW / 2}px, ${-floorY - giftLift}px)`;
+    gift.style.transform = `translate(${giftX - giftW / 2}px, ${-gFloor() - giftLift}px)`;
     giftHit.style.left = (giftX - giftW * 0.7) + 'px';
     giftHit.style.width = giftW * 1.4 + 'px';
-    giftHit.style.top = (H - floorY - giftLift - giftH * 1.2) + 'px';
+    giftHit.style.top = (H - gFloor() - giftLift - giftH * 1.2) + 'px';
     giftHit.style.height = giftH * 1.4 + 'px';
   }
 
@@ -407,15 +412,15 @@
       // 4. Кланяется
       await to({ head: 12 }, 500, t);
       bell(659.25); bell(987.77, 0.25);
-      await to({ bow: 1, head: 16 }, 560, t);
+      await to({ bow: 1, head: 16 }, 180, t);
       await wait(1300, t);
-      await to({ bow: 0, head: 8 }, 560, t);
+      await to({ bow: 0, head: 8 }, 180, t);
       await to({ head: 0 }, 500, t);
       await wait(500, t);
 
       // 5. Подарок под ёлкой: коснуться — коза сама к нему идёт
       await to({ head: -6 }, 600, t);                       // коза оглядывается
-      showHint('Коснись подарка под ёлкой', giftX, H - floorY - giftH * 1.25);
+      showHint('Коснись подарка под ёлкой', giftX, H - gFloor() - giftH * 1.25);
       await new Promise(res => { giftResolve = res; giftHit.hidden = false; });
       hideHint(); giftHit.hidden = true;
       tone(880, .4, .04); s.wag = 1; to({ head: 0 }, 400, t).catch(() => {});
@@ -426,10 +431,10 @@
       await walkTo(reachCenter, 1600, t);
       to({ wag: 0 }, 900, t).catch(() => {});
       await to({ head: -6 }, 300, t);
-      await to({ reach: 1, head: 0 }, 600, t);
+      await to({ reach: 1, head: 0 }, 180, t);
       await wait(500, t);
       const hoofX = s.x * W + s.face * goatW * 0.306, hoofY = H - floorY - goatH * 1.235;
-      sparks(hoofX, hoofY, x1, H - floorY - giftH * 0.75);
+      sparks(hoofX, hoofY, x1, H - gFloor() - giftH * 0.75);
       gift.classList.remove('hidden-under');
       await wait(900, t);
       giftImg.src = 'assets/gift_ajar.webp'; tone(520, .2, .04, 'triangle');
@@ -438,7 +443,7 @@
       [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => bell(f, i * .14, .05));
       await wait(1000, t);
       // 8. Коза опускается на четыре копыта и остаётся у коробки, радостно виляя хвостом
-      await to({ reach: 0, wag: 1 }, 600, t);
+      await to({ reach: 0, wag: 1 }, 180, t);
       await wait(700, t);
       to({ wag: 0 }, 1500, t).catch(() => {});
 
@@ -477,7 +482,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('giftHow').textContent = g.how || '';
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
