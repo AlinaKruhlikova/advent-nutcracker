@@ -561,35 +561,28 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 .confetti { position: absolute; left: -4px; top: -6px; z-index: 7; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; }
 .spark.smoke { width: 18px; height: 18px; background: rgba(235, 230, 220, .75); box-shadow: 0 0 12px 6px rgba(235, 230, 220, .35); }
 
-/* ── Мышиное войско (09.12): мыши выглядывают из-за края предметов, глаза горят ── */
-.mouse { position: absolute; z-index: 2; pointer-events: none; clip-path: inset(-60% -40% 0 -40%); }
-.mouse .mi { position: absolute; inset: 0; --ty: 104%; transform: translateY(var(--ty)) scaleX(var(--fx, 1)); transform-origin: 50% 100%;
+/* ── Мышиное войско (09.12, вечер): нарисованные мыши в треуголках поднимаются из-за предметов.
+      Нижний край укрытия = линия лап: пока мышь спрятана, она за предметом. Позы меняются быстро (0,12 с). ── */
+.mouse { position: absolute; z-index: 2; pointer-events: none; clip-path: inset(-80% -120% 0 -120%); }
+.mouse .mi { position: absolute; inset: 0; --ty: 104%; --tx: 0%; transform: translate(var(--tx), var(--ty)); transform-origin: 50% 100%;
   transition: transform .55s cubic-bezier(.16, 1, .3, 1); will-change: transform; }
-.mouse .mi img { display: block; width: 100%; height: 100%; max-width: none; filter: brightness(1.12) contrast(1.05); }
+.mouse .mp { position: absolute; left: 50%; bottom: 0; max-width: none; transform: translateX(-50%) scaleX(var(--fx, 1));
+  opacity: 0; transition: opacity .12s linear; filter: drop-shadow(0 2px 2px rgba(30, 12, 4, .45)); }
+.mouse .mp-stand, .mouse .mp-peek { opacity: 1; }
 .mouse.out .mi { --ty: 0%; }
-.mouse.out.duck .mi { --ty: 48%; transition-duration: .12s; }
-.mouse.out.cheer .mi { --ty: -6%; transition-duration: .2s; }
-.mouse .eye { position: absolute; width: 22%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(255, 240, 170, .95), rgba(255, 196, 70, .55) 45%, rgba(255, 170, 40, 0));
-  mix-blend-mode: screen; animation: mouse-eye 4.6s ease-in-out infinite; }
-.mouse.cheer .eye { filter: brightness(1.5); }
-@keyframes mouse-eye {
-  0%, 100% { opacity: .75; transform: translate(-50%, -50%) scale(1); }
-  45% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
-  88% { opacity: .8; transform: translate(-50%, -50%) scale(1); }
-  91% { opacity: 0; transform: translate(-50%, -50%) scale(1, .1); }
-  94% { opacity: .8; transform: translate(-50%, -50%) scale(1); }
-}
-@media (prefers-reduced-motion: reduce) { .mouse .eye { animation: none; } .mouse .mi { transition-duration: .01s; } }
-/* 09.12: после битвы Мышиный король заколдовывает Щелкунчика — тот деревенеет и замирает (в окне 18 он уже деревянный) */
-.goat.nc { transition: filter 2.2s cubic-bezier(.45, 0, .2, 1); }
-.goat.nc.wooden { filter: saturate(.8); }
-/* древесная кора по силуэту Щелкунчика: наползает снизу вверх (как чары в окне 18) */
-.goat .woodcoat { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply;
-  -webkit-mask: url(assets/nc_up.webp) center / 100% 100% no-repeat; mask: url(assets/nc_up.webp) center / 100% 100% no-repeat;
-  background: repeating-linear-gradient(94deg, rgba(70, 34, 10, 0) 0 5px, rgba(60, 26, 6, .5) 5px 7px, rgba(70, 34, 10, 0) 7px 13px),
-    repeating-linear-gradient(88deg, rgba(255, 210, 150, 0) 0 9px, rgba(255, 200, 130, .22) 9px 10px),
-    linear-gradient(180deg, #A8622C, #8A4C20 60%, #6A3614);
-  clip-path: inset(100% 0 0 0); transition: clip-path 2.2s cubic-bezier(.45, 0, .2, 1); }
-.goat.nc.wooden .woodcoat { clip-path: inset(0 0 0 0); }
+.mouse.out.duck .mp-stand, .mouse.out.cheer .mp-stand { opacity: 0; }
+.mouse.out.duck .mp-scared { opacity: 1; }
+.mouse.out.cheer .mp-cheer { opacity: 1; }
+.mouse.out.cheer .mi { --ty: -10%; transition-duration: .2s; }
+/* выглядывает из-за стены: прячется вбок, а не вниз */
+.mouse.peek { clip-path: inset(-80% 0 -10% -120%); }
+.mouse.peek .mp { left: auto; right: 0; transform: scaleX(var(--fx, 1)); }
+.mouse.peek .mi { --ty: 0%; --tx: 100%; }
+.mouse.peek.out .mi { --tx: 0%; }
+.mouse.peek.out.duck .mi { --tx: 55%; transition-duration: .12s; }
+.mouse.peek.out.cheer .mi { --tx: -8%; --ty: -6%; }
+@media (prefers-reduced-motion: reduce) { .mouse .mi, .mouse .mp { transition-duration: .01s; } }
+/* 09.12: после битвы Мышиный король заколдовывает Щелкунчика — он становится деревянной фигуркой с орехом (в окне 18 он уже такой) */
+.statue { position: absolute; left: 0; bottom: 0; z-index: 4; max-width: none; pointer-events: none; opacity: 0;
+  filter: drop-shadow(0 3px 3px rgba(30, 12, 4, .5)) drop-shadow(0 10px 14px rgba(30, 12, 4, .25)); }
 .spark.wood { background: #C89456; box-shadow: 0 0 6px 2px rgba(150, 95, 40, .7); }

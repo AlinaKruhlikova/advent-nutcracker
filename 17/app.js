@@ -53,7 +53,7 @@
     const el = document.createElement('div'); el.className = `goat ${cls}`; el.setAttribute('aria-hidden', 'true');
     const parts = ['tail', 'legB', 'legD', 'legA', 'legC', 'body', 'head'].map(p => `<div class="part p-${p}"><img src="assets/${pre}_${p}.webp" alt="" draggable="false"></div>`).join('');
     const ps = poses.map(p => p === 'up'
-      ? `<div class="pose pose-up pose-wrap"><img src="assets/${pre}_up.webp" alt="" draggable="false"><div class="sword">${swordSVG(cls, gem)}</div>${pre === 'nc' ? '<div class="woodcoat"></div>' : ''}</div>`
+      ? `<div class="pose pose-up pose-wrap"><img src="assets/${pre}_up.webp" alt="" draggable="false"><div class="sword">${swordSVG(cls, gem)}</div></div>`
       : `<img class="pose pose-${p}" src="assets/${pre}_${p}.webp" alt="" draggable="false">`).join('');
     el.innerHTML = `<div class="flip"><div class="aura"></div>
       <div class="shadow"><i class="hf a"></i><i class="hf b"></i><i class="hf c"></i><i class="hf d"></i></div>
@@ -87,7 +87,7 @@
     giftH = Hs * (portrait() ? 0.11 : 0.14); giftW = giftH * (332 / 311);
     gift.style.width = giftW + 'px'; gift.style.height = giftH + 'px';
     if (giftHome) giftX = X.gift() * W;
-    placeGift(); placeMice();
+    placeGift(); placeMice(); if (statue.style.opacity > 0) placeStatue();
   }
   const X = {
     nc: () => portrait() ? 0.31 : 0.37,      // Щелкунчик слева
@@ -208,37 +208,49 @@
   // ── Мышиное войско (09.12): мыши выглядывают из-за ящиков у пушек и из щелей под шкафом, глаза горят.
   //    Каждая сидит в «укрытии» (overflow: hidden) — нижний край укрытия совпадает с краем предмета на картинке.
   //    x — середина, y — край укрытия, w — ширина в пикселях картинки комнаты 1150 × 766; eyes — доли картинки мыши.
-  const MICE_SRC = {
-    m_paw: { r: 120 / 200, eyes: [[.36, .325]] },
-    m_peek: { r: 80 / 130, eyes: [[.515, .325]] },
-    m_front: { r: 75 / 95, eyes: [[.326, .373], [.589, .28]] },
-    m_ear: { r: 85 / 120, eyes: [[.692, .247]] },
-  };
+  //    09.12 (вечер): мыши заменены на нарисованных (Алина, ChatGPT): серая мышь в бумажной треуголке и красной ленте.
+  //    У каждой три позы: стоит → пугается (звон шпаг) → радуется (король нападает). Одна выглядывает из-за крепости.
+  //    x — середина, y — линия, на которой стоят лапы, h — рост стоящей мыши, всё в пикселях картинки комнаты 1150 × 766.
+  //    look: куда смотрит (1 — вправо). Позы нарисованы: stand и cheer — вправо, scared и peek — влево.
+  const MS = { stand: { r: 264 / 420, k: 1, f: 1 }, scared: { r: 649 / 420, k: .52, f: -1 }, cheer: { r: 333 / 420, k: 1.06, f: 1 }, peek: { r: 196 / 420, k: 1, f: -1 } };
   const MICE = [
-    { src: 'm_ear', x: 165, y: 478, w: 108 },             // из-за маленького барабана у левой пушки
-    { src: 'm_front', x: 282, y: 490, w: 78 },            // за горкой ядер у левой пушки
-    { src: 'm_paw', x: 1008, y: 509, w: 140 },            // лапкой на красном ящике у правой пушки
-    { src: 'm_peek', x: 953, y: 371, w: 86 },             // из-за стены игрушечной крепости
-    { src: 'm_ear', x: 372, y: 293, w: 74, only: 'p' },   // над книгами на подоконнике — на компьютере тут голова Щелкунчика
-    { src: 'm_front', x: 494, y: 339, w: 64, flip: 1 },   // над стопкой книг у глобуса
+    { x: 105, y: 368, h: 92, look: 1 },               // на барабане слева
+    { x: 228, y: 412, h: 92, look: 1 },               // на стволе левой пушки
+    { x: 903, y: 409, h: 96, look: -1, peek: 1 },     // выглядывает из-за стены крепости (правый край картинки = край стены)
+    { x: 1000, y: 497, h: 98, look: -1 },             // на красном ящике у правой пушки
+    { x: 342, y: 290, h: 84, look: 1, only: 'p' },    // телефон: на книгах (края комнаты с войском не видны)
+    { x: 545, y: 366, h: 84, look: 1, only: 'p' },    // телефон: на подоконнике между глобусом и свечами
   ];
   const mice = MICE.map((m, i) => {
-    const d = MICE_SRC[m.src], el = document.createElement('div');
-    el.className = 'mouse'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<div class="mi"${m.flip ? ' style="--fx:-1"' : ''}><img src="assets/${m.src}.webp" alt="" draggable="false">${d.eyes.map(([ex, ey]) => `<i class="eye" style="left:${ex * 100}%;top:${ey * 100}%;animation-delay:${-(i * 1.37 % 4.6).toFixed(2)}s"></i>`).join('')}</div>`;
+    const el = document.createElement('div');
+    el.className = 'mouse' + (m.peek ? ' peek' : ''); el.setAttribute('aria-hidden', 'true');
+    const poses = m.peek ? ['peek'] : ['stand', 'scared', 'cheer'];
+    el.innerHTML = `<div class="mi">${poses.map(p => `<img class="mp mp-${p}" src="assets/ms_${p}.webp" alt="" draggable="false" style="--fx:${m.look * MS[p].f}">`).join('')}</div>`;
     world.insertBefore(el, gift);
-    return { el, m, d };
+    return { el, m, imgs: [...el.querySelectorAll('.mp')] };
   });
   function placeMice() {
-    mice.forEach(({ el, m, d }) => {
-      const w = m.w * sc, h = w * d.r, x = roomL + m.x * sc;
-      Object.assign(el.style, { left: x - w / 2 + 'px', top: m.y * sc - h + 'px', width: w + 'px', height: h + 'px' });
+    mice.forEach(({ el, m, imgs }) => {
+      const h = m.h * sc, base = m.peek ? MS.peek : MS.stand, w = h * base.r, x = roomL + m.x * sc;
+      // у выглядывающей мыши правый край — по краю стены
+      const left = m.peek ? x - w : x - w / 2;
+      Object.assign(el.style, { left: left + 'px', top: m.y * sc - h + 'px', width: w + 'px', height: h + 'px' });
+      imgs.forEach(img => { const p = MS[img.classList[1].slice(3)]; img.style.height = h * p.k + 'px'; img.style.width = h * p.k * p.r + 'px'; });
       el.style.display = x < W * 0.08 || x > W * 0.92 || (m.only === 'p' && !portrait()) ? 'none' : '';
     });
   }
   const miceSet = (cls, on, stagger = 0) => mice.forEach(({ el }, i) => setTimeout(() => el.classList.toggle(cls, on), reduce ? 0 : i * stagger));
   function miceFlinch() { miceSet('duck', true); setTimeout(() => miceSet('duck', false, 90), reduce ? 0 : 380); }
   function miceCheer() { miceSet('cheer', true); setTimeout(() => miceSet('cheer', false), reduce ? 0 : 650); }
+  // ── Заколдованный Щелкунчик: деревянная фигурка на подставке, держит орех у рта ──
+  const statue = document.createElement('img');
+  statue.className = 'statue'; statue.src = 'assets/nc_statue.webp'; statue.alt = ''; statue.draggable = false; statue.setAttribute('aria-hidden', 'true');
+  world.insertBefore(statue, gift);
+  function placeStatue() {
+    const h = goatH * 1.12, w = h * 342 / 900;
+    Object.assign(statue.style, { height: h + 'px', width: w + 'px', transform: `translate(${nc.s.x * W - w / 2}px, ${-floorY + goatH * 0.02}px)` });
+  }
+  const creakWood = () => { noise(.5, .05, 380, 160, 0, 4); noise(.35, .04, 520, 240, .45, 5); tone(140, .5, .03, 'triangle', .1, 110); };
   const squeak = (when = 0) => { tone(2900 + Math.random() * 600, .07, .012, 'sine', when, 3600); };
 
   // ── Подсказка ──
@@ -403,7 +415,7 @@
     stage.classList.remove('open'); stage.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('instant')));
     run++; clearTimeout(idleTimer);
     stage.classList.remove('shown'); stage.style.touchAction = '';
-    king.s = fresh(1.3, -1); nc.s = fresh(-0.3, 1); nc.stone = false; nc.el.classList.remove('wooden');
+    king.s = fresh(1.3, -1); nc.s = fresh(-0.3, 1); statue.style.opacity = 0;
     gift.hidden = true; gift.classList.remove('opened', 'guarded'); giftImg.src = 'assets/gift_closed.webp'; giftScale = 1; giftLift = 0; giftHit.hidden = true;
     giftHome = true; giftX = X.gift() * W; placeGift();
     world.querySelectorAll('.spark, .star, .clash, .sword-fly, .confetti').forEach(n => n.remove());
@@ -551,11 +563,13 @@
       const hx = king.s.x * W - king.w * 0.34, hy = H - floorY - goatH * 0.62;
       sparks(hx, hy, nc.s.x * W, H - floorY - goatH * 0.6, 22);
       await wait(900, t);
-      // Щелкунчик деревенеет снизу вверх: древесные искры ползут по нему, цвет уходит в дерево, он замирает
-      flash.style.opacity = .35; setTimeout(() => { flash.style.opacity = 0; }, 160);
-      nc.stone = true; nc.el.classList.add('wooden');
-      await tween(2200, p => {
-        if (Math.random() < .5) burst(nc.s.x * W + (Math.random() - .5) * nc.w * .5, H - floorY - goatH * p * .95, 2, 22, 'wood');
+      // Щелкунчик превращается в деревянную фигурку с орехом (картинка Алины, 09.12): вспышка и древесные искры, смена за 0,18 с
+      flash.style.opacity = .45; setTimeout(() => { flash.style.opacity = 0; }, 180);
+      placeStatue(); creakWood();
+      for (let k = 0; k < 4; k++) burst(nc.s.x * W, H - floorY - goatH * (0.2 + k * 0.25), 10, 40, 'wood');
+      tween(180, p => { statue.style.opacity = p; nc.s.alpha = 1 - p; }, t, x => x).catch(() => {});
+      await tween(1800, p => {
+        if (Math.random() < .45) burst(nc.s.x * W + (Math.random() - .5) * nc.w * .5, H - floorY - goatH * p * 1.05, 2, 22, 'wood');
       }, t, x => x);
       burst(king.s.x * W, H - floorY - goatH * 0.5, 16);
       await to(king, { reach: 0 }, 160, t, x => x);
