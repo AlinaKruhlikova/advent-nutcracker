@@ -310,7 +310,7 @@
   let lastT = performance.now(), tt = 0, frozen = false, mode = '';
   function frame(now) {
     const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
-    if (!frozen) tt += dt;
+    if (!frozen && (music || live.fin)) tt += dt;   // 09.12: танец идёт только под музыку — без немого кружения до неё и без скачка
     if (music && !frozen) { const b = Math.floor(tt / BEAT); if (b !== lastBeat) { lastBeat = b; playBeat(b); } }
     drawScene(ctx, tt, live);
     for (const s of shots) if (s.el && s.live) drawScene(s.c, s.t0 + (now - s.born) / 1000 * .55, s.cfg, VF);
@@ -402,7 +402,7 @@
   const startPressed = new Promise(res => $('startBtn').addEventListener('click', res, { once: true }));
   function reset() {
     run++; clearTimeout(idleTimer); music = false; frozen = false; mode = ''; autoShot = false;
-    Object.assign(live, { n: portrait() ? 4 : 6, round: 0, lit: 0, enter: 0, fin: 0 });
+    Object.assign(live, { n: portrait() ? 4 : 6, round: 0, lit: 0, enter: 0, fin: 0 }); tt = 0; lastBeat = -1;
     stage.classList.remove('shown', 'open', 'shooting');
     stage.classList.add('instant'); requestAnimationFrame(() => stage.classList.remove('instant'));
     shots.forEach(s => s.el?.remove()); shots.length = 0;
@@ -440,7 +440,10 @@
       await wait(1500, t);
 
       // 2. Вальс: зал разгорается, козы-розы выплывают по кругу
-      tt = Math.ceil(tt / CYC) * CYC; lastBeat = Math.floor(tt / BEAT) - 1; music = true;
+      tt = 0; lastBeat = -1; music = true;
+      // камера появляется вместе с музыкой: человек сразу понимает, что будет снимать
+      vf.classList.add('on'); shutter.hidden = false; stage.classList.add('shooting');
+      showHint('Приготовь камеру: цветы выходят в вальс', W / 2, VF.y - 6);
       tween(2600, p => { live.lit = p; }, t).catch(() => {});
       await tween(3200, p => { live.enter = p; }, t, x => 1 - Math.pow(1 - x, 3));
 
@@ -561,7 +564,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href;
     $('giftHow').textContent = g.how || '';
