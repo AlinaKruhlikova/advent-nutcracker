@@ -636,9 +636,12 @@
     when: '25&nbsp;декабря',
     post: 'https://vk.ru/club226666043',
     prizes: [
+      { what: 'Оформление сообщества ВК под ключ: обложка, аватар, меню и&nbsp;обложки разделов', from: 'от Алины Кругликовой' },
       { what: 'Маникюр с&nbsp;гель-лаком', from: 'от Карины Никитиной' },
       { what: 'Ассорти сырников, 1,5&nbsp;кг', from: 'от Лины' },
       { what: 'Скидка 2&nbsp;000&nbsp;₽ на&nbsp;фотодень или съёмку до&nbsp;31&nbsp;марта 2027', from: 'от Марии Махининой' },
+      { what: 'Лёгкий массаж лица и&nbsp;маска', from: 'от студии MyFace' },
+      { what: 'Любая процедура бесплатно', from: 'от Ирины Лелис' },
     ],
   };
   // Авторы окон. link: null — ссылки ещё нет, имя показываем без ссылки
@@ -674,7 +677,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href;
     $('giftHow').textContent = g.how || ''; $('giftHow').hidden = !g.how;
