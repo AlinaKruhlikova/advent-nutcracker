@@ -59,7 +59,7 @@
     giftH = Hs * (portrait() ? 0.095 : 0.15);
     giftW = giftH * (332 / 311);
     boxes.forEach(b => { b.style.width = giftW + 'px'; b.style.height = giftH + 'px'; });
-    toyH = goatH * 0.8; toyW = toyH * 261 / 640;
+    toyH = goatH * 0.42; toyW = toyH * 261 / 640;     // игрушка-Щелкунчик маленькая — такой же она висит на ёлке в окне 16
     toy.style.height = toyH + 'px'; toy.style.width = toyW + 'px';
     nutH = toyH * 0.2; nutW = nutH * 100 / 110;
     nut.style.height = nutH + 'px'; nut.style.width = nutW + 'px';
@@ -69,7 +69,7 @@
     start: () => 1.14,
     goat: () => portrait() ? 0.84 : 0.72,
     // телефон: левее первой коробки должно хватать места Щелкунчику, правее последней — Мари
-    box: i => (portrait() ? [0.37, 0.505, 0.64] : [0.3, 0.405, 0.51])[i],
+    box: i => (portrait() ? [0.4, 0.53, 0.66] : [0.34, 0.445, 0.55])[i],   // правее коробок под ёлкой — ничего не заслоняет друг друга
   };
 
   // ── Мари: только плавные числа, кадр рисуется из них ──
@@ -332,13 +332,13 @@
       await wait(250, t);
       await to({ head: 10 }, 450, t);
       bell(659.25); bell(987.77, 0.25);
-      await to({ bow: 1, head: 14 }, 560, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ bow: 1, head: 14 }, 180, t);
       await wait(1100, t);
-      await to({ bow: 0, head: 6 }, 560, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ bow: 0, head: 6 }, 180, t);
       await to({ head: -2 }, 450, t);
 
       // 2. Мари колдует — под ёлкой появляются три коробки
-      await to({ reach: 1 }, 600, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 1 }, 180, t);
       const h = hoof();
       sparks(h.x, h.y, boxX(1), H - floorY - giftH * 0.6, 18); shimmer();
       await wait(500, t);
@@ -349,7 +349,7 @@
         await wait(260, t);
       }
       await wait(500, t);
-      await to({ reach: 0, head: 4 }, 600, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 0, head: 4 }, 180, t);
 
       // 3. Выбрать коробку — Щелкунчик окажется в выбранной, а у каждой коробки своё чудо
       showHint('Выбери любую коробку', boxX(1), H - floorY - giftH * 1.9);
@@ -363,7 +363,7 @@
       await walkTo(reachCenter, 1300, t);
       if (s.face !== -1) await to({ face: -1 }, 520, t);
       to({ wag: 0 }, 900, t).catch(() => {});
-      await to({ reach: 1, head: 0 }, 600, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 1, head: 0 }, 180, t);
       await wait(300, t);
       const h2 = hoof();
       sparks(h2.x, h2.y, gx, H - floorY - giftH * 0.75);
@@ -387,12 +387,12 @@
       tone(196, .18, .07, 'triangle');
       await tween(260, p => { toyState.sy = 1 - Math.sin(p * Math.PI) * 0.06; placeToy(); }, t, x => x);
       toyState.busy = false;
-      await to({ reach: 0, wag: 1, head: -4 }, 600, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 0, wag: 1, head: -4 }, 180, t);
       boxes[pick].classList.add('gone');
       await wait(500, t);
 
       // 5. Мари колдует орех к Щелкунчику
-      await to({ reach: 1, wag: 0 }, 600, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 1, wag: 0 }, 180, t);
       const h3 = hoof(), m = mouth();
       sparks(h3.x, h3.y, m.x + nutW * 0.7, m.y, 16); shimmer();
       await wait(700, t);
@@ -400,7 +400,7 @@
       Object.assign(nutState, { x: m.x + nutW * 0.7, y: m.y, alpha: 0, scale: 0.3 }); placeNut();
       await tween(600, p => { nutState.alpha = p; nutState.scale = 0.3 + 0.7 * p; placeNut(); }, t, easeOut);
       nutState.busy = false;
-      await to({ reach: 0, head: -6 }, 600, t);
+      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 0, head: -6 }, 180, t);
 
       // 6. Нажать на Щелкунчика — он колет орех
       showHint(coarse ? 'Нажми на Щелкунчика' : 'Нажми на Щелкунчика', toyState.x, H - floorY - toyH * 1.25);
@@ -460,7 +460,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('giftHow').textContent = g.how || '';
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
