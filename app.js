@@ -8,18 +8,18 @@
 
   // area — место в коллаже (см. grid-template-areas), shape — форма рамы, scene — фон главы
   const DAYS = [
-    { d: 13, area: 'a', shape: 'rect',  scene: 'room',     title: 'Занавес',                  riddle: 'Кто первым выйдет на сцену?' },
-    { d: 14, area: 'b', shape: 'arch',  scene: 'room',     title: 'Ёлка растёт',              riddle: 'У него монокль и ключ от\u00a0любого чуда' },
-    { d: 15, area: 'c', shape: 'rect',  scene: 'room',     title: 'Щелкунчик для Мари',       riddle: 'Подарок, который умеет колоть орехи' },
-    { d: 16, area: 'd', shape: 'arch',  scene: 'room',     title: 'Полночь',                  riddle: 'Часы бьют двенадцать. Кто проснётся?' },
-    { d: 17, area: 'e', shape: 'arch',  scene: 'battle',   title: 'Битва с Мышиным королём',  riddle: 'Его войско шуршит под полом' },
-    { d: 18, area: 'f', shape: 'rect',  scene: 'battle',   title: 'Превращение',              riddle: 'Деревянный станет живым' },
-    { d: 19, area: 'g', shape: 'rect',  scene: 'snow',     title: 'Вальс снежных хлопьев',    riddle: 'Она кружится и тает на ладони' },
-    { d: 20, area: 'h', shape: 'arch',  scene: 'sweets',   title: 'Путь в страну сладостей',  riddle: 'Река, по которой плывут облизываясь' },
-    { d: 21, area: 'i', shape: 'round', scene: 'sweets',   title: 'Шоколад, кофе, чай',       riddle: 'Три чашки, три танца' },
-    { d: 22, area: 'j', shape: 'arch',  scene: 'ballroom', title: 'Вальс цветов',             riddle: 'Самый душистый танец бала' },
-    { d: 23, area: 'k', shape: 'rect',  scene: 'ballroom', title: 'Па-де-де',                 riddle: 'Двое, и весь зал замирает' },
-    { d: 24, area: 'l', shape: 'arch',  scene: 'sweets',   title: 'Фея Драже',                riddle: 'Последняя гостья звенит, как колокольчик' },
+    { d: 13, area: 'a', shape: 'rect',  scene: 'room',     title: 'Занавес',                  riddle: 'Кто первым выйдет на сцену?', art: true, pos: '45% 42%' },   // art — своя сцена assets/win_NN.webp, pos — что держать в кадре, drop: [масштаб, сдвиг вниз %] — чтобы номер не ложился на голову
+    { d: 14, area: 'b', shape: 'arch',  scene: 'room',     title: 'Ёлка растёт',              riddle: 'У него монокль и ключ от\u00a0любого чуда', art: true, pos: '50% 45%' },
+    { d: 15, area: 'c', shape: 'rect',  scene: 'room',     title: 'Щелкунчик для Мари',       riddle: 'Подарок, который умеет колоть орехи', art: true, pos: '50% 40%' },
+    { d: 16, area: 'd', shape: 'arch',  scene: 'room',     title: 'Полночь',                  riddle: 'Часы бьют двенадцать. Кто проснётся?', art: true, pos: '45% 40%' },
+    { d: 17, area: 'e', shape: 'arch',  scene: 'battle',   title: 'Битва с Мышиным королём',  riddle: 'Его войско шуршит под полом', art: true, pos: '50% 40%' },
+    { d: 18, area: 'f', shape: 'rect',  scene: 'battle',   title: 'Превращение',              riddle: 'Деревянный станет живым', art: true, pos: '45% 45%' },
+    { d: 19, area: 'g', shape: 'rect',  scene: 'snow',     title: 'Вальс снежных хлопьев',    riddle: 'Она кружится и тает на ладони', art: true, pos: '50% 12%' },
+    { d: 20, area: 'h', shape: 'arch',  scene: 'sweets',   title: 'Путь в страну сладостей',  riddle: 'Река, по которой плывут облизываясь', art: true, pos: '40% 50%' },
+    { d: 21, area: 'i', shape: 'round', scene: 'sweets',   title: 'Шоколад, кофе, чай',       riddle: 'Три чашки, три танца', art: true, pos: '42% 40%' },
+    { d: 22, area: 'j', shape: 'arch',  scene: 'ballroom', title: 'Вальс цветов',             riddle: 'Самый душистый танец бала', art: true, pos: '48% 40%' },
+    { d: 23, area: 'k', shape: 'rect',  scene: 'ballroom', title: 'Па-де-де',                 riddle: 'Двое, и весь зал замирает', art: true, pos: '50% 45%' },
+    { d: 24, area: 'l', shape: 'arch',  scene: 'sweets',   title: 'Фея Драже',                riddle: 'Последняя гостья звенит, как колокольчик', art: true, pos: '45% 40%' },
   ];
   const openAt = d => new Date(`2026-12-${d}T09:00:00+03:00`);
   const now = () => { const t = q.get('today'); return t ? new Date(t + (/[+Z]/.test(t.slice(10)) ? '' : '+03:00')) : new Date(); };
@@ -48,10 +48,19 @@
       else if (st === 'today') cap = `<span class="state">Сегодня</span><span class="title">${w.title}</span><span class="go">Открыть окно</span>`;
       else if (st === 'past') cap = `<span class="title">${w.title}</span><span class="state">Посмотреть ещё раз</span>`;
       else cap = `<p class="riddle">${w.riddle}</p><span class="state">${isNext ? 'Завтра в\u00a09:00' : `Откроется ${w.d} декабря`}</span>`;
+      // Открытое окно со своей сценой — цельная картина; иначе фон главы + герой (до даты — силуэт)
+      const art = w.art && st !== 'locked';
+      const pic = art
+        ? `<img class="scene art" src="assets/win_${w.d}.webp" alt="" loading="lazy" style="object-position:${w.pos || '50% 50%'}${w.drop ? `;--sc:${w.drop[0]};--ty:${w.drop[1]}%` : ''}">`
+        : `<img class="scene" src="assets/scene_${w.scene}.webp" alt="" loading="lazy">
+          <img class="actor" src="assets/goat_${w.d}.webp" alt="" loading="lazy">`;
+      // Иней: два узора по очереди, каждый второй — зеркально, чтобы соседние окна не повторялись
+      const fv = `fv${w.d % 2 + 1}${Math.floor((w.d - 13) / 2) % 2 ? ' flip' : ''}`;
+      const frost = st === 'locked' ? `<span class="frost ${fv}"></span>`
+        : (st === 'today' || st === 'demo') && !reduce ? `<span class="frost melt ${fv}"></span>` : '';
       el.innerHTML = `<span class="pane">
-          <img class="scene" src="assets/scene_${w.scene}.webp" alt="" loading="lazy">
-          <img class="actor" src="assets/goat_${w.d}.webp" alt="" loading="lazy">
-          <span class="shade"></span>${st === 'locked' ? '<span class="frost"></span>' : ''}
+          ${pic}
+          ${frost}<span class="shade"></span>
         </span>
         <span class="num">${w.d}</span>
         <span class="cap">${cap}</span>`;
@@ -127,7 +136,7 @@
       else { s.className = 'pw blank'; s.title = `Слово откроется ${p.d} декабря`; }
       el.appendChild(s); if (i < PHRASE.length - 1) el.appendChild(document.createTextNode(' '));
     });
-    document.getElementById('phraseCount').textContent = `· ${n} из 10`;
+    document.getElementById('phraseCount').textContent = `· ${n} из ${PHRASE.filter(p => p.d).length}`;
   }
 
   // ── Поделиться ──
