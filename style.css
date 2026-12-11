@@ -145,6 +145,7 @@ h2 { margin: 0 0 var(--s3); font: 600 clamp(22px, 3vw, 28px)/1.2 var(--font-head
 .share { display: grid; gap: var(--s4); padding-bottom: var(--s6); }
 .share p { margin: 0; }
 .share-actions { display: flex; flex-wrap: wrap; gap: var(--s3); }
+@media (max-width: 991px) { .share-actions { display: inline-grid; grid-template-columns: 1fr; } }
 
 .givers { padding-bottom: var(--s6); }
 .giver-list { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
@@ -155,7 +156,7 @@ h2 { margin: 0 0 var(--s3); font: 600 clamp(22px, 3vw, 28px)/1.2 var(--font-head
 
 .about { display: grid; grid-template-columns: 56px 1fr; gap: var(--s3); align-items: start; padding: var(--s4); border-radius: var(--r-card); border: 1px solid var(--line); background: rgba(38, 23, 27, .6); }
 .about p { margin: 0; }
-.ava { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #1A1210; font-weight: 600; }
+.ava { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--accent); }
 .btn-vk { white-space: nowrap; display: inline-flex; align-items: center; gap: var(--s2); margin-top: var(--s3); min-height: 44px; padding: var(--s2) var(--s4) var(--s2) var(--s3); border-radius: var(--r-btn); border: 1px solid var(--line); text-decoration: none; font-weight: 600; }
 .offer { margin-top: var(--s3) !important; color: var(--muted); font-size: 13px; }
 .foot { padding: var(--s6) 0 var(--s5); font-size: 13px; color: var(--muted); }
