@@ -656,7 +656,7 @@
 
       // 2. Коснуться скорлупки ореха Кракатук — она вырастает в лодку
       state.phase = 'shell';
-      showHint(coarse ? 'Коснись сахарного кораблика' : 'Нажми на сахарный кораблик', boat.x, boat.y - bh * .9);
+      showHint(coarse ? 'Коснись сахарного кораблика' : 'Нажми на сахарный кораблик', portrait() ? W / 2 : boat.x, portrait() ? H * 0.1 : boat.y - bh * .9);   // 11.12: на телефоне наверху, не на героине
       boatHit.hidden = false; nudge();
       await new Promise(res => { tapResolve = res; actResolve = res; });
       actResolve = null; clearTimeout(idleTimer); showMe.hidden = true;
@@ -761,7 +761,8 @@
       // 8. Коснуться подарка — коробка открывается, из неё вылетает окно с призом
       const gr = gift.getBoundingClientRect(), sr = stage.getBoundingClientRect();
       const hx = gr.left - sr.left + gr.width / 2, hy = gr.top - sr.top;
-      showHint('Коснись подарка', Math.min(hx, W - 80), hy - 56);
+      if (portrait()) showHint('Коснись подарка', W / 2, H * 0.1);   // 11.12: на телефоне наверху, не на героине
+      else showHint('Коснись подарка', Math.min(hx, W - 80), hy - 56);
       Object.assign(giftHit.style, { left: gr.left - sr.left - gr.width * .25 + 'px', top: hy - gr.height * .25 + 'px', width: gr.width * 1.5 + 'px', height: gr.height * 1.5 + 'px' });
       await new Promise(res => { tapResolve = res; giftHit.hidden = false; });
       hideHint(); giftHit.hidden = true;
@@ -800,7 +801,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; { const av = $('fromAva'); av.textContent = ''; av.style.backgroundImage = 'url(../assets/' + (f.initials === 'АК' ? 'alina' : 'head_20') + '.webp)'; } $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href;
     $('giftHow').textContent = g.how || '';
