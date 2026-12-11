@@ -677,7 +677,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; { const av = $('fromAva'); av.textContent = ''; av.style.backgroundImage = 'url(../assets/' + (f.initials === 'АК' ? 'alina' : 'head_24') + '.webp)'; } $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href;
     $('giftHow').textContent = g.how || ''; $('giftHow').hidden = !g.how;
