@@ -24,8 +24,8 @@
   const openAt = d => new Date(`2026-12-${d}T09:00:00+03:00`);
   const now = () => { const t = q.get('today'); return t ? new Date(t + (/[+Z]/.test(t.slice(10)) ? '' : '+03:00')) : new Date(); };
   const href = d => `${d}/`;
-  // До старта окно 13 открыто как пробное: ссылка на демо уже разослана участницам
-  const state = (d, n) => (d === 13 && n < openAt(13)) ? 'demo' : n < openAt(d) ? 'locked' : (d === 24 || n < openAt(d + 1)) ? 'today' : 'past';
+  // 11.12: пробный режим окна 13 закрыт — все окна открываются в свой день в 9:00
+  const state = (d, n) => n < openAt(d) ? 'locked' : (d === 24 || n < openAt(d + 1)) ? 'today' : 'past';
   const fmt = ms => {
     const s = Math.max(0, Math.floor(ms / 1000)), dd = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), mm = Math.floor(s % 3600 / 60);
     return dd > 0 ? `${dd} д ${hh} ч` : hh > 0 ? `${hh} ч ${mm} мин` : `${mm} мин`;
@@ -35,7 +35,7 @@
   const box = document.getElementById('windows');
   function render() {
     const n = now(); box.innerHTML = '';
-    const next = DAYS.find(x => state(x.d, n) === 'locked' && x.d > 13);
+    const next = DAYS.find(x => state(x.d, n) === 'locked');
     DAYS.forEach(w => {
       const st = state(w.d, n), isNext = next && next.d === w.d;
       const el = document.createElement(st === 'locked' ? 'button' : 'a');
@@ -47,7 +47,13 @@
       if (st === 'demo') cap = `<span class="state">Пробное окно</span><span class="title">${w.title}</span><span class="go">Заглянуть</span>`;
       else if (st === 'today') cap = `<span class="state">Сегодня</span><span class="title">${w.title}</span><span class="go">Открыть окно</span>`;
       else if (st === 'past') cap = `<span class="title">${w.title}</span><span class="state">Посмотреть ещё раз</span>`;
-      else cap = `<p class="riddle">${w.riddle}</p><span class="state">${isNext ? 'Завтра в\u00a09:00' : `Откроется ${w.d} декабря`}</span>`;
+      else {
+        // 11.12: «завтра» — только если окно правда откроется завтра (по Москве)
+        const msk = x => x.toLocaleDateString('ru-RU', { timeZone: 'Europe/Moscow' });
+        const tmr = new Date(n.getTime() + 86400000);
+        const when = msk(openAt(w.d)) === msk(n) ? 'Сегодня в\u00a09:00' : msk(openAt(w.d)) === msk(tmr) ? 'Завтра в\u00a09:00' : `Откроется ${w.d}\u00a0декабря`;
+        cap = `<p class="riddle">${w.riddle}</p><span class="state">${when}</span>`;
+      }
       // Открытое окно со своей сценой — цельная картина; иначе фон главы + герой (до даты — силуэт)
       const art = w.art && st !== 'locked';
       const pic = art
@@ -87,7 +93,7 @@
     const n = now(), cur = DAYS.find(x => state(x.d, n) === 'today'), next = DAYS.find(x => state(x.d, n) === 'locked');
     const opened = DAYS.filter(x => ['today', 'past'].includes(state(x.d, n))).length;
     document.getElementById('dayCount').textContent = opened ? `Открыто ${opened} из 12` : 'Старт 13 декабря';
-    document.getElementById('heroDate').textContent = cur ? `Сегодня ${cur.d} декабря горит окно ${cur.d}` : 'Пока горит только пробное окно';
+    document.getElementById('heroDate').textContent = cur ? `Сегодня ${cur.d} декабря горит окно ${cur.d}` : ''; document.getElementById('heroDate').hidden = !cur;   // 11.12: до старта строку не показываем — про первое окно уже говорит таймер;
     const t = document.getElementById('timer');
     if (!next) t.innerHTML = 'Все 12 окон горят. Розыгрыш 25&nbsp;декабря в&nbsp;ВК';
     else t.innerHTML = `${opened ? 'Следующее окно загорится' : 'Первое окно загорится'} через <b>${fmt(openAt(next.d) - n)}</b>`;
