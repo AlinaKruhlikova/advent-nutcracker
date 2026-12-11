@@ -6,6 +6,26 @@
 (() => {
   'use strict';
 
+  // ── 11.12: пробный режим закрыт. Окно загорается 13 декабря в 9:00 по Москве, раньше — силуэт и таймер.
+  //    Посмотреть заранее: ?preview. Проверка дат: ?today=2026-12-13T10:00
+  const DAY_OPEN = new Date('2026-12-13T09:00:00+03:00');
+  const qs = new URLSearchParams(location.search);
+  const nowT = qs.get('today') ? new Date(qs.get('today') + '+03:00') : new Date();
+  if (nowT < DAY_OPEN && !qs.has('preview')) {
+    const wrap = document.querySelector('.stage-wrap');
+    document.getElementById('reward')?.remove();
+    const left = () => { const s = Math.max(0, (DAY_OPEN - (qs.get('today') ? nowT : new Date())) / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); return d ? `${d} д ${h} ч` : `${h} ч ${m} мин`; };
+    wrap.innerHTML = `<div class="locked-card">
+      <img class="lc-goat" src="../assets/goat_13.webp" alt="">
+      <p class="lc-riddle">Кто первым выйдет на сцену?</p>
+      <h2>Окно загорится 13&nbsp;декабря в&nbsp;9:00</h2>
+      <p class="lc-timer">Осталось <b id="lcLeft">${left()}</b></p>
+      <a class="btn" href="../">Ко всем окнам</a>
+    </div>`;
+    setInterval(() => { const el = document.getElementById('lcLeft'); if (el) el.textContent = left(); }, 30000);
+    return;
+  }
+
   // ── Вариант оформления ──
   const variant = 'D';                                       // публикация: только вариант Г
   document.body.classList.add('v-' + variant);
