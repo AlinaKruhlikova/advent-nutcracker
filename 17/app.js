@@ -92,7 +92,7 @@
   const X = {
     nc: () => portrait() ? 0.31 : 0.37,      // Щелкунчик слева
     king: () => portrait() ? 0.69 : 0.63,    // король справа, перед подарком
-    gift: () => portrait() ? 0.85 : 0.77,   // на телефоне 0.85, а не 0.9 — иначе подарок наполовину за занавеской (09.12)
+    gift: () => portrait() ? 0.5 : 0.77,   // 11.12: на телефоне — посреди зала между дуэлянтами, а не под копытами короля   // на телефоне 0.85, а не 0.9 — иначе подарок наполовину за занавеской (09.12)
     // подарок за спиной короля (правее на компьютере — нарисованные ящики)
   };
 
@@ -543,7 +543,8 @@
       burst(king.s.x * W, H - floorY - goatH * 0.5, 20);
       await to(king, { reach: 1 }, 160, t, x => x);
       gift.classList.remove('guarded'); shimmer();
-      const g0 = giftX, g1 = nc.s.x * W + nc.s.face * nc.w * 0.62; giftHome = false;
+      // 11.12: на телефоне — вплотную к Щелкунчику, чтобы уходящий король не прошёл по подарку
+      const g0 = giftX, g1 = portrait() ? (nc.s.x + 0.1) * W : nc.s.x * W + nc.s.face * nc.w * 0.62; giftHome = false;
       sparks(g0, H - floorY - giftH * 0.6, g1, H - floorY - giftH * 0.6, 14);
       await tween(1400, p => { giftX = g0 + (g1 - g0) * p; giftLift = Math.sin(p * Math.PI) * H * 0.16; placeGift(); }, t);
       thud();
@@ -581,7 +582,8 @@
       await wait(500, t);
 
       // 9. Коснуться подарка — он открывается сам: Щелкунчик теперь деревянная игрушка
-      showHint('Коснись подарка', giftX, H - floorY - giftH * 2.4);
+      if (portrait()) showHint('Коснись подарка', W / 2, H * 0.1);   // 11.12: наверху, не на фигурке
+      else showHint('Коснись подарка', giftX, H - floorY - giftH * 2.4);
       giftHit.style.left = (giftX - giftW * 0.7) + 'px'; giftHit.style.width = giftW * 1.4 + 'px';
       giftHit.style.top = (H - floorY - giftH * 1.2) + 'px'; giftHit.style.height = giftH * 1.4 + 'px';
       await new Promise(res => { giftResolve = res; giftHit.hidden = false; });
@@ -620,7 +622,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; { const av = $('fromAva'); av.textContent = ''; av.style.backgroundImage = 'url(../assets/' + (f.initials === 'АК' ? 'alina' : 'head_17') + '.webp)'; } $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('giftHow').textContent = g.how || '';
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
