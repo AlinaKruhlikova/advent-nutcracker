@@ -251,7 +251,7 @@ body.v-B .stage { border: 1px solid var(--line); border-radius: 24px; }
 .gift-by a:hover { color: #F6DA97; }
 .modal-body h3 { margin: var(--s4) 0 var(--s2); font-size: 16px; font-weight: 600; }
 .from { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3); border-radius: 12px; border: 1px solid var(--line); }
-.from-ava { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #1A1210; font-size: 13px; font-weight: 600; }
+.from-ava { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--accent) center / cover no-repeat; }
 .from p { margin: 0; }
 .from-name { font-weight: 600; }
 .from-role { color: var(--muted); font-size: 13px; }
@@ -442,6 +442,13 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 .box3[data-i="1"] img { filter: hue-rotate(115deg) saturate(.8) drop-shadow(0 4px 3px rgba(0, 0, 0, .35)); }
 .box3[data-i="2"] img { filter: hue-rotate(195deg) saturate(.75) drop-shadow(0 4px 3px rgba(0, 0, 0, .35)); }
 .box3.gone { opacity: 0; }
+/* 11.12: свечение больших подарков под ёлкой — Мари показывает, из чего выбирать */
+.pglow { position: absolute; pointer-events: none; opacity: 0; transform: scale(1.35); mix-blend-mode: screen; transition: opacity .6s var(--ease), filter .6s var(--ease);
+  background: radial-gradient(closest-side, rgba(255, 226, 160, .85), rgba(255, 205, 120, .35) 55%, rgba(255, 200, 120, 0)); }
+.pglow.on { opacity: 1; animation: pglow 1.8s ease-in-out infinite; }
+.pglow.chosen { opacity: 1; filter: brightness(1.15); }
+@keyframes pglow { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pglow.on { animation: none; } }
 
 .toy { position: absolute; left: 0; bottom: 0; z-index: 5; aspect-ratio: 261 / 640; opacity: 0; pointer-events: none; will-change: transform; transform-origin: 50% 100%; }
 .toy img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }

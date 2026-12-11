@@ -52,14 +52,14 @@
     roomL = (W - rw) * (portrait() ? 0.02 : 0.42);
     Object.assign(room.style, { left: roomL + 'px', top: '0px', width: rw + 'px', height: rh + 'px' });
     const Hs = Math.min(H, W * 4 / 3);
-    goatH = Hs * (portrait() ? 0.38 : 0.47);
+    goatH = Hs * (portrait() ? 0.35 : 0.47);
     goatW = goatH * 692 / 720;
     goat.style.height = goatH + 'px'; goat.style.width = goatW + 'px';
     floorY = H * 0.085;
     giftH = Hs * (portrait() ? 0.095 : 0.15);
     giftW = giftH * (332 / 311);
     boxes.forEach(b => { b.style.width = giftW + 'px'; b.style.height = giftH + 'px'; });
-    toyH = goatH * 0.42; toyW = toyH * 261 / 640;     // игрушка-Щелкунчик маленькая — такой же она висит на ёлке в окне 16
+    toyH = goatH * (portrait() ? 0.6 : 0.5); toyW = toyH * 261 / 640;   // 11.12: крупнее — главный подарок Мари должно быть хорошо видно.     // игрушка-Щелкунчик маленькая — такой же она висит на ёлке в окне 16
     toy.style.height = toyH + 'px'; toy.style.width = toyW + 'px';
     nutH = toyH * 0.2; nutW = nutH * 100 / 110;
     nut.style.height = nutH + 'px'; nut.style.width = nutW + 'px';
@@ -67,7 +67,7 @@
   }
   const X = {
     start: () => 1.14,
-    goat: () => portrait() ? 0.84 : 0.72,
+    goat: () => portrait() ? 0.73 : 0.72,   // 11.12: на телефоне Мари целиком в кадре, не за кулисой
     // телефон: левее первой коробки должно хватать места Щелкунчику, правее последней — Мари
     box: i => (portrait() ? [0.4, 0.53, 0.66] : [0.34, 0.445, 0.55])[i],   // правее коробок под ёлкой — ничего не заслоняет друг друга
   };
@@ -144,17 +144,20 @@
   // Точка копытца Мари в позе «открытие подарка»
   const hoof = () => ({ x: s.x * W + s.face * goatW * 0.27, y: H - floorY - goatH * 0.95 });
 
-  // ── Коробки ──
+  // ── Подарки под ёлкой (11.12): выбираем из больших, нарисованных в комнате, — маленькие коробки убраны ──
+  // Прямоугольники в пикселях картинки 1150 × 766: большая коробка с красным бантом, зелёная с золотым, круглая шляпная (она впереди — её кнопка сверху)
+  const PRESENTS = [[68, 482, 212, 600], [195, 515, 318, 615], [48, 530, 164, 662]];
   const box = [0, 1, 2].map(() => ({ lift: 0, rot: 0, scale: 1 }));
-  const boxX = i => X.box(i) * W;
+  const imgX = ix => roomL + ix * sc;
+  const boxX = i => imgX((PRESENTS[i][0] + PRESENTS[i][2]) / 2);
+  const boxY = i => (PRESENTS[i][1] + PRESENTS[i][3]) / 2 * sc;
+  const boxTopY = i => PRESENTS[i][1] * sc;
+  const glows = PRESENTS.map(() => { const g = document.createElement('span'); g.className = 'pglow'; world.prepend(g); return g; });
+  world.prepend(room);   // комната — самым нижним слоем, свечение подарков над ней
   function placeBoxes() {
-    boxes.forEach((b, i) => {
-      const o = box[i];
-      b.style.transform = `translate(${boxX(i) - giftW / 2}px, ${-floorY - o.lift}px) rotate(${o.rot}deg) scale(${o.scale})`;
-      b.style.transformOrigin = '50% 100%';
-      const h = boxHits[i];
-      h.style.left = (boxX(i) - giftW * 0.62) + 'px'; h.style.width = giftW * 1.24 + 'px';
-      h.style.top = (H - floorY - giftH * 1.25) + 'px'; h.style.height = giftH * 1.4 + 'px';
+    PRESENTS.forEach(([x0, y0, x1, y1], i) => {
+      const r = { left: imgX(x0) + 'px', top: y0 * sc + 'px', width: (x1 - x0) * sc + 'px', height: (y1 - y0) * sc + 'px' };
+      Object.assign(boxHits[i].style, r); Object.assign(glows[i].style, r);
     });
   }
 
@@ -291,7 +294,7 @@
     run++;
     stage.classList.remove('shown');
     Object.assign(s, { x: X.start(), y: 0, tilt: 0, head: 0, wag: 0, face: -1, gait: 0, phase: 0, bow: 0, reach: 0, alpha: 0 });
-    boxes.forEach((b, i) => { b.hidden = true; b.classList.remove('gone'); b.querySelector('img').src = 'assets/gift_closed.webp'; Object.assign(box[i], { lift: 0, rot: 0, scale: 1 }); });
+    boxes.forEach(b => { b.hidden = true; }); glows.forEach(g => g.classList.remove('on', 'chosen'));
     boxHits.forEach(h => { h.hidden = true; }); toyHit.hidden = true;
     Object.assign(toyState, { on: false, busy: false, x: 0, lift: 0, scale: 1, rot: 0, sy: 1, alpha: 0 });
     Object.assign(nutState, { on: false, busy: false, x: 0, y: 0, bob: 0, alpha: 0, scale: 1, crack: 0, fall: 0 });
@@ -337,62 +340,43 @@
       burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ bow: 0, head: 6 }, 180, t);
       await to({ head: -2 }, 450, t);
 
-      // 2. Мари колдует — под ёлкой появляются три коробки
+      // 2. Мари показывает копытцем на подарки под ёлкой — они по очереди загораются (11.12: без маленьких коробок)
       burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 1 }, 180, t);
       const h = hoof();
-      sparks(h.x, h.y, boxX(1), H - floorY - giftH * 0.6, 18); shimmer();
+      sparks(h.x, h.y, boxX(1), boxY(1), 18); shimmer();
       await wait(500, t);
-      for (let i = 0; i < 3; i++) {
-        boxes[i].hidden = false; box[i].scale = 0.2; placeBoxes();
-        tween(700, p => { box[i].scale = 0.2 + 0.8 * p; box[i].lift = Math.sin(p * Math.PI) * giftH * 0.4; placeBoxes(); }, t, easeOut).catch(() => {});
-        tone([523.25, 659.25, 783.99][i], .5, .04, 'triangle');
-        await wait(260, t);
-      }
-      await wait(500, t);
-      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 0, head: 4 }, 180, t);
+      for (let i = 0; i < 3; i++) { glows[i].classList.add('on'); tone([523.25, 659.25, 783.99][i], .5, .04, 'triangle'); await wait(260, t); }
 
-      // 3. Выбрать коробку — Щелкунчик окажется в выбранной, а у каждой коробки своё чудо
-      showHint('Выбери любую коробку', boxX(1), H - floorY - giftH * 1.9);
+      // 3. Выбрать подарок — Щелкунчик окажется в выбранном. Мари так и показывает на подарки, лишних движений нет
+      const topY = Math.min(...PRESENTS.map((_, i) => boxTopY(i)));
+      showHint('Выбери подарок под ёлкой', imgX(190), topY - 26);   // над подарками, не на них и не на Мари
       const pick = await new Promise(res => { pickResolve = res; boxHits.forEach(b => { b.hidden = false; }); placeBoxes(); });
       hideHint(); boxHits.forEach(b => { b.hidden = true; });
       tone(880, .4, .04); s.wag = 1;
-      boxes.forEach((b, i) => { if (i !== pick) b.classList.add('gone'); });
-      const gx = boxX(pick);
-      // Мари подходит к коробке (с той стороны, где стоит) и тянет копытце
-      const reachCenter = (gx + giftW * 0.5 + goatW * 0.33) / W;   // рядом с коробкой, не на ней
-      await walkTo(reachCenter, 1300, t);
-      if (s.face !== -1) await to({ face: -1 }, 520, t);
-      to({ wag: 0 }, 900, t).catch(() => {});
-      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 1, head: 0 }, 180, t);
-      await wait(300, t);
+      glows.forEach((g, i) => { g.classList.remove('on'); if (i === pick) g.classList.add('chosen'); });
+      const gx = boxX(pick), gy = boxTopY(pick);
       const h2 = hoof();
-      sparks(h2.x, h2.y, gx, H - floorY - giftH * 0.75);
-      await wait(900, t);
-      const bimg = boxes[pick].querySelector('img');
-      bimg.src = 'assets/gift_ajar.webp'; tone(520, .2, .04, 'triangle');
-      await wait(420, t);
-      bimg.src = 'assets/gift_open.webp';
+      sparks(h2.x, h2.y, gx, gy + 8);
+      await wait(1000, t);
       [783.99, 987.77, 1174.66].forEach((f, i) => bell(f, i * .14, .05));
-      // у каждой коробки своё маленькое чудо: красная — звёзды, зелёная — снежинки, синяя — музыкальная шкатулка
-      surprise(pick, gx, H - floorY - giftH * 0.9);
-      await wait(1300, t);
-      // 4. Щелкунчик поднимается из коробки и встаёт на пол слева от неё
+      // у каждого подарка своё маленькое чудо: звёзды, снежинки или ноты музыкальной шкатулки
+      surprise(pick, gx, gy);
+      await wait(1100, t);
+      // 4. Щелкунчик поднимается из подарка и спрыгивает на пол перед подарками
       toyState.on = true; toyState.busy = true;
-      Object.assign(toyState, { x: gx, lift: giftH * 0.55, scale: 0.15, alpha: 0 }); placeToy();
-      await tween(900, p => { toyState.alpha = Math.min(1, p * 3); toyState.scale = 0.15 + 0.85 * p; toyState.lift = giftH * 0.55 + giftH * 1.4 * Math.sin(p * Math.PI / 2); placeToy(); }, t, easeOut);
-      // Щелкунчик спрыгивает подальше влево: между его ртом и мордой Мари должно поместиться место для ореха
-      const tx = Math.max(toyW * 0.7, gx - giftW * 1.3 - toyW * 0.5);
-      await tween(900, p => { toyState.x = gx + (tx - gx) * p; toyState.lift = (giftH * 1.95) * (1 - p) + Math.sin(p * Math.PI) * giftH * 0.6; toyState.rot = Math.sin(p * Math.PI) * -8; placeToy(); }, t, ease);
+      const lift0 = H - floorY - gy;
+      Object.assign(toyState, { x: gx, lift: lift0 - toyH * 0.3, scale: 0.15, alpha: 0 }); placeToy();
+      await tween(900, p => { toyState.alpha = Math.min(1, p * 3); toyState.scale = 0.15 + 0.85 * p; toyState.lift = lift0 - toyH * 0.3 + toyH * 0.5 * Math.sin(p * Math.PI / 2); placeToy(); }, t, easeOut);
+      const tx = imgX(portrait() ? 215 : 390), l1 = toyState.lift;
+      await tween(900, p => { toyState.x = gx + (tx - gx) * p; toyState.lift = l1 * (1 - p) + Math.sin(p * Math.PI) * toyH * 0.25; toyState.rot = Math.sin(p * Math.PI) * -8; placeToy(); }, t, ease);
       toyState.lift = 0; toyState.rot = 0; placeToy();
       tone(196, .18, .07, 'triangle');
       await tween(260, p => { toyState.sy = 1 - Math.sin(p * Math.PI) * 0.06; placeToy(); }, t, x => x);
-      toyState.busy = false;
-      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 0, wag: 1, head: -4 }, 180, t);
-      boxes[pick].classList.add('gone');
-      await wait(500, t);
+      toyState.busy = false; s.wag = 0;
+      glows[pick].classList.remove('chosen');
+      await wait(400, t);
 
-      // 5. Мари колдует орех к Щелкунчику
-      burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 1, wag: 0 }, 180, t);
+      // 5. Мари колдует орех к Щелкунчику (копытце так и вытянуто)
       const h3 = hoof(), m = mouth();
       sparks(h3.x, h3.y, m.x + nutW * 0.7, m.y, 16); shimmer();
       await wait(700, t);
@@ -403,7 +387,8 @@
       burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 0, head: -6 }, 180, t);
 
       // 6. Нажать на Щелкунчика — он колет орех
-      showHint(coarse ? 'Нажми на Щелкунчика' : 'Нажми на Щелкунчика', toyState.x, H - floorY - toyH * 1.25);
+      // 11.12: на телефоне — на свободном ковре под Щелкунчиком, иначе подсказка ложится на голову Мари
+      showHint('Нажми на Щелкунчика', toyState.x, portrait() ? H - floorY + 10 : H - floorY - toyH * 1.25);
       await new Promise(res => { toyResolve = res; toyHit.hidden = false; placeToy(); });
       hideHint(); toyHit.hidden = true;
       toyState.busy = true; nutState.busy = true;
@@ -460,7 +445,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; { const av = $('fromAva'); av.textContent = ''; av.style.backgroundImage = 'url(../assets/' + (f.initials === 'АК' ? 'alina' : 'head_15') + '.webp)'; } $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('giftHow').textContent = g.how || '';
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
