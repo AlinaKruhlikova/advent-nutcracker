@@ -45,22 +45,22 @@
   let W = 0, H = 0, floorY = 0, imgW = 0, imgH = 0, heroL = 0, heroT = 0, dpr = 1;
   const C = { x: 0, y: 0 }; let R = 100;                     // центр и радиус снежинки на небе
   const portrait = () => H > W;
-  const heroX = () => portrait() ? 0.54 : 0.56;
+  const heroX = () => portrait() ? 0.68 : 0.56;   // 11.12: на телефоне правее — слева в полный рост стоит Принц
   function measure() {
     const r = stage.getBoundingClientRect();
     W = r.width; H = r.height;
     const sc = Math.max(W / IMG_W, H / IMG_H);
     Object.assign(room.style, { left: (W - IMG_W * sc) * 0.5 + 'px', top: '0px', width: IMG_W * sc + 'px', height: IMG_H * sc + 'px' });
     const Hs = Math.min(H, W * 4 / 3);
-    imgH = Hs * (portrait() ? 0.56 : 0.62); imgW = imgH * SF_AR;
+    imgH = Hs * (portrait() ? 0.44 : 0.62); imgW = imgH * SF_AR;   // 11.12: на телефоне меньше — помещаются оба героя
     floorY = H * 0.07;
     heroL = heroX() * W - imgW * 0.5; heroT = H - floorY - imgH * SF_FOOT;
     Object.assign(hero.style, { left: heroL + 'px', top: heroT + 'px', width: imgW + 'px', height: imgH + 'px' });
-    // Принц стоит чуть дальше, у края поляны
-    const ph = imgH * (portrait() ? 0.62 : 0.8), pw = ph * 0.667, px = (portrait() ? 0.14 : 0.19) * W;
-    Object.assign(prince.style, { left: px - pw * 0.514 + 'px', top: H - floorY * 1.5 - ph * 0.971 + 'px', width: pw + 'px', height: ph + 'px' });
+    // 11.12: Принц — пара Снежинке, одного с ней роста (чуть выше) и на той же линии снега, а не маленький «вдали»
+    const ph = imgH * 1.04, pw = ph * 0.667, px = (portrait() ? 0.25 : 0.19) * W;
+    Object.assign(prince.style, { left: px - pw * 0.514 + 'px', top: H - floorY - ph * 0.971 + 'px', width: pw + 'px', height: ph + 'px' });
     // снежинка — в сиянии, левее луны (луна на фоне ≈ 61 % ширины, 11 % высоты)
-    C.x = portrait() ? W * 0.44 : W * 0.42; C.y = portrait() ? H * 0.33 : H * 0.37;
+    C.x = portrait() ? W * 0.44 : W * 0.42; C.y = portrait() ? H * 0.33 + 14 : H * 0.37;
     R = portrait() ? Math.min(W * 0.36, H * 0.25) : Math.min(W * 0.24, H * 0.28);
     dpr = Math.min(2, devicePixelRatio || 1);
     snowfx.width = Math.round(W * dpr); snowfx.height = Math.round(H * dpr); fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -469,7 +469,7 @@
       // 2. Небо ждёт: шесть лучей-подсказок. Человек рисует — рисунок повторяется шесть раз, растёт ледяная снежинка
       state.phase = 'draw'; cry.vis = 1; cry.spin = .05; makeCore();
       await tween(700, p => { cry.guide = p; }, t);
-      showHint(coarse ? 'Нарисуй пальцем снежинку на небе' : 'Нарисуй мышью снежинку на небе', C.x, Math.min(H * .86, C.y + R + 36));
+      showHint(coarse ? 'Нарисуй пальцем снежинку на небе' : 'Нарисуй мышью снежинку на небе', C.x, portrait() ? 48 : Math.min(H * .86, C.y + R + 36));   // 11.12: на телефоне — наверху, не на героях
       stage.classList.add('acting'); nudge();
       await new Promise(res => { actResolve = res; });
       stage.classList.remove('acting'); hideHint(); down = null; last = null;
@@ -478,7 +478,7 @@
       state.phase = 'complete'; cry.guide = 0; revealCore(core.length, 90);
       ring(C.x, C.y, R * 1.5); [1174.66, 1479.98, 1760, 2349.3].forEach((f, i) => bell(f, i * .09, .045));
       await tween(1300, p => { cry.sc = 1 + .1 * p; cry.glow = p; cry.spin = .05 + p * .5; aurora.style.opacity = String(.8 + p * .2); }, t, easeOut);
-      showHint('Двух одинаковых снежинок не бывает. Эта — твоя', W / 2, Math.min(H * .86, C.y + R * 1.15 + 36));
+      showHint('Двух одинаковых снежинок не бывает. Эта — твоя', W / 2, portrait() ? 48 : Math.min(H * .86, C.y + R * 1.15 + 36));
       await wait(1900, t);
       hideHint();
 
@@ -579,7 +579,8 @@
       // 7. Коснуться подарка — коробка открывается, из неё вылетает окно с призом
       const gr = gift.getBoundingClientRect(), sr = stage.getBoundingClientRect();
       const gx = gr.left - sr.left + gr.width / 2, gy = gr.top - sr.top;
-      showHint('Коснись подарка', gx, gy - 56);
+      if (portrait()) showHint('Коснись подарка', W / 2, 48);   // 11.12: на телефоне — наверху, не на героях
+      else showHint('Коснись подарка', gx, gy - 56);
       Object.assign(giftHit.style, { left: gr.left - sr.left - gr.width * .25 + 'px', top: gy - gr.height * .25 + 'px', width: gr.width * 1.5 + 'px', height: gr.height * 1.5 + 'px' });
       await new Promise(res => { giftResolve = res; giftHit.hidden = false; });
       hideHint(); giftHit.hidden = true;
@@ -619,7 +620,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; { const av = $('fromAva'); av.textContent = ''; av.style.backgroundImage = 'url(../assets/' + (f.initials === 'АК' ? 'alina' : 'head_19') + '.webp)'; } $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href;
     $('giftHow').textContent = g.how || '';
