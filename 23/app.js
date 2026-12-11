@@ -102,7 +102,8 @@
     hint.classList.remove('off');
   }
   const hideHint = () => hint.classList.add('off');
-  const hintTop = text => showHint(text, portrait() ? W / 2 : L.cx, L.top + 12);
+  // 11.12: на телефоне подсказки — строкой на свитке: наверху сцены они ложились на головы Принца и Мари
+  const hintTop = text => { if (portrait()) { hideHint(); $('bookHint').textContent = text; } else showHint(text, L.cx, L.top + 12); };
 
   // ── Звук (синтез в браузере) ──
   let ac = null, muted = false;
@@ -168,9 +169,16 @@
     c.save(); c.translate(x, y); if (rot) c.rotate(rot); c.scale(sxv * m.face, 1);
     c.globalAlpha = alpha; c.drawImage(im, -m.ax * w, -h, w, h); c.restore();
   }
+  // 11.12: тень без жёсткого края — рассеянная светлая и короткая плотная у копыт, обе тают к краю (было тёмное пятно-овал)
   function shadow(c, x, y, hd, a, wide = 1) {
-    c.save(); c.globalAlpha = a * .55; c.fillStyle = 'rgba(60, 22, 10, .55)';
-    c.beginPath(); c.ellipse(x, y, hd * .15 * wide, hd * .028, 0, 0, 6.283); c.fill(); c.restore();
+    const blob = (rx, ry, al) => {
+      c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(rx, ry);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+      g.addColorStop(0, `rgba(50, 18, 8, ${al})`); g.addColorStop(.55, `rgba(50, 18, 8, ${al * .4})`); g.addColorStop(1, 'rgba(50, 18, 8, 0)');
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, 6.283); c.fill(); c.restore();
+    };
+    blob(hd * .2 * wide, hd * .035, .16);
+    blob(hd * .075 * wide, hd * .014, .38);
   }
   // o — актёр, dir — куда он должен смотреть (1 — вправо), hd — рост
   function drawActor(c, o, x, y, hd, dir, alpha, center = false, rot0 = 0) {
@@ -290,8 +298,8 @@
     PHRASE.forEach(p => {
       let el;
       if (!p.d) { el = document.createElement('span'); el.className = 'w'; el.textContent = p.w; }
-      else if (p.d === 24) { el = document.createElement('span'); el.className = 'slot later'; el.innerHTML = '<small>завтра</small>'; }
-      else if (p.d === 23) { el = document.createElement('span'); el.className = 'slot today'; el.innerHTML = '<small>сегодня</small>'; if (todayDone) { el.className = 'slot filled'; el.textContent = DAY.word; } }
+      else if (p.d === 24) { el = document.createElement('span'); el.className = 'slot later'; el.innerHTML = '<small>24 декабря</small>'; }
+      else if (p.d === 23) { el = document.createElement('span'); el.className = 'slot today'; el.innerHTML = '<small>слово дня</small>'; if (todayDone) { el.className = 'slot filled'; el.textContent = DAY.word; } }
       else if (placed.has(p.d)) { el = document.createElement('span'); el.className = 'slot filled'; el.textContent = wordOf(words, p.d); }
       else if (words[p.d]) {
         el = document.createElement('button'); el.type = 'button'; el.className = 'slot open';
@@ -423,7 +431,7 @@
     select(b); nudge();
   });
   takeBtn.addEventListener('click', () => { if (mode === 'empty') { mode = ''; deckNote.hidden = true; finale(curRun); } });
-  const BUILD_HINT = () => 'Перетащи слова на их места в свитке';
+  const BUILD_HINT = () => 'Перетащи слова, которые открывались каждый день, на их места';
 
   // вернулся из пропущенного окна — новое слово ложится в карточки
   function refreshWords() {
@@ -458,7 +466,7 @@
     flash.style.opacity = 0; showMe.hidden = true; hideHint();
     $('giftModal').classList.remove('in'); $('giftModal').hidden = true; tapResolve = null;
     words = loadWords(); placed = loadPlaced(); [...placed].forEach(d => { if (!words[d]) placed.delete(d); });
-    $('scroll').classList.remove('sealed'); todayDone = false; buildBook(); buildDeck(); deckNote.hidden = true; deckNote.classList.remove('final'); desk.classList.remove('on');
+    $('scroll').classList.remove('sealed'); $('bookHint').textContent = 'Расставь слова, которые открывались каждый день'; todayDone = false; buildBook(); buildDeck(); deckNote.hidden = true; deckNote.classList.remove('final'); desk.classList.remove('on');
   }
 
   // ── Спектакль ──
@@ -506,7 +514,7 @@
       hideHint(); mode = 'final'; stage.classList.remove('building');
       if (full) {
         // 09.12: вальс вместо трёх рывков — сходятся, круг по залу с оборотом Мари, долгая поддержка, поклон (~9 с)
-        hintTop('Фраза собрана!');
+        hintTop('Принц и Мари танцуют па-де-де');   // 11.12: не «Фраза собрана» — без слова 24-го она не собрана; «Почти готово» — под свитком, без повтора
         const dur = playTheme(.95);
         tween(3000, p => { live.lit = p; }, t).catch(() => {});
         const sparkAt = (x, y, n = 16) => burst(x, y, n, L.hm * .3);
@@ -560,7 +568,7 @@
       saveWord(); renderPhrase();
       // итог — под книжкой
       hideHint(); takeBtn.hidden = true; deckNote.hidden = false; deckNote.classList.add('final');
-      if (full) { deckText.innerHTML = '<b>Фраза собрана</b><br>Ты в&nbsp;розыгрыше 25&nbsp;декабря'; $('scroll').classList.add('sealed'); bell(523.25, .1, .04); }
+      if (full) { deckText.innerHTML = '<b>Почти готово</b><br>Последнее слово откроется завтра, 24&nbsp;декабря'; bell(523.25, .1, .04); }
       else if (!missing().length) {
         // слова пришли из других вкладок, пока шёл финал: кладём их в карточки
         pendingRefresh = false; buildBook(); buildDeck();
@@ -579,7 +587,7 @@
       await wait(700, t);
       const gr = gift.getBoundingClientRect(), sr2 = stage.getBoundingClientRect();
       const hx = gr.left - sr2.left + gr.width / 2, hy = gr.top - sr2.top;
-      if (full) showHint('Коснись подарка', hx, hy - 4);
+      if (full) { if (portrait()) hintTop('Коснись подарка у ног Принца и Мари'); else showHint('Коснись подарка', hx, hy - 4); }   // 11.12: на телефоне не на платье Мари
       Object.assign(giftHit.style, { left: gr.left - sr2.left - gr.width * .25 + 'px', top: hy - gr.height * .25 + 'px', width: gr.width * 1.5 + 'px', height: gr.height * 1.5 + 'px' });
       keepBuild();
       await new Promise(res => { tapResolve = res; giftHit.hidden = false; });
@@ -625,7 +633,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; { const av = $('fromAva'); av.textContent = ''; av.style.backgroundImage = 'url(../assets/' + (f.initials === 'АК' ? 'alina' : 'head_23') + '.webp)'; } $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href || (g.extra && f.link === g.extra.cta.href);
     $('giftHow').textContent = g.how || ''; $('giftHow').hidden = !g.how;

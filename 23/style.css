@@ -251,7 +251,7 @@ body.v-B .stage { border: 1px solid var(--line); border-radius: 24px; }
 .gift-by a:hover { color: #F6DA97; }
 .modal-body h3 { margin: var(--s4) 0 var(--s2); font-size: 16px; font-weight: 600; }
 .from { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3); border-radius: 12px; border: 1px solid var(--line); }
-.from-ava { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #1A1210; font-size: 13px; font-weight: 600; }
+.from-ava { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--accent) center / cover no-repeat; }
 .from p { margin: 0; }
 .from-name { font-weight: 600; }
 .from-role { color: var(--muted); font-size: 13px; }
@@ -741,7 +741,7 @@ button.slot { cursor: pointer; }
 .extra .how { margin-top: var(--s2) !important; }
 
 /* ── Свиток (09.12): пергамент между двумя валиками, разворачивается сверху вниз; собрана фраза — сургучная печать ── */
-.scroll { position: relative; padding: 9px 0; --roll: 16px; }
+.scroll { position: relative; flex: none; padding: 9px 0; --roll: 16px; }   /* 11.12: свиток не сжимается — заголовок не уходит под валик */
 .scroll .book { position: relative; border-radius: 0; color: #3A2A26;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
@@ -760,6 +760,9 @@ button.slot { cursor: pointer; }
 .desk:not(.on) .scroll .book { clip-path: inset(0 0 100% 0); }
 .desk:not(.on) .scroll .roll.bot { top: var(--roll); }
 .scroll .book-title { text-align: center; color: #8A5E34; letter-spacing: .02em; }
+.scroll .book { padding-top: calc(var(--roll) + var(--s2)); }
+/* 11.12: что делать со свитком — прямо на нём (на телефоне сюда же идут подсказки сцены, чтобы не ложились на героев) */
+.book-hint { margin: 0 0 var(--s2); text-align: center; font: 500 12px/1.4 var(--font-body); color: #6E5240; text-wrap: balance; }
 .scroll .seal { position: absolute; right: 12px; top: 6px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
   font-size: 18px; color: #F6DC93; background: radial-gradient(circle at 38% 32%, #D2484E, #9C1F27 60%, #6E1219); z-index: 3;
   box-shadow: 0 2px 3px rgba(0, 0, 0, .4), inset 0 0 0 3px rgba(110, 18, 25, .6), inset 0 0 0 5px rgba(240, 120, 120, .25);
