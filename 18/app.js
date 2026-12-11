@@ -525,7 +525,8 @@
       // 7. Коснуться подарка — коробка открывается, из неё вылетает окно с призом
       const gr = gift.getBoundingClientRect(), sr = stage.getBoundingClientRect();
       const gx = gr.left - sr.left + gr.width / 2, gy = gr.top - sr.top;
-      showHint('Коснись подарка', gx, gy - 56);
+      if (portrait()) showHint('Коснись подарка', W / 2, H * 0.1);   // 11.12: на телефоне — наверху, не на рогах Принца
+      else showHint('Коснись подарка', gx, gy - 56);
       Object.assign(giftHit.style, { left: gr.left - sr.left - gr.width * .25 + 'px', top: gy - gr.height * .25 + 'px', width: gr.width * 1.5 + 'px', height: gr.height * 1.5 + 'px' });
       await new Promise(res => { giftResolve = res; giftHit.hidden = false; });
       hideHint(); giftHit.hidden = true;
@@ -565,7 +566,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; { const av = $('fromAva'); av.textContent = ''; av.style.backgroundImage = 'url(../assets/' + (f.initials === 'АК' ? 'alina' : 'head_18') + '.webp)'; } $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href;   // кнопка действия уже ведёт туда же — вторую не показываем
     $('giftHow').textContent = g.how || '';
