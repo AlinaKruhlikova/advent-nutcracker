@@ -542,11 +542,11 @@
       // такты 5–6: пируэт, два оборота, за ней вьётся снег
       setPose('waltz'); waltzBar(0, 293.66); waltzBar(BAR / 1000, 369.99);
       await tween(BAR * 1.6, p => {
-        pose.sx = Math.cos(p * Math.PI * 4); pose.y = Math.sin(p * Math.PI) * hop * 1.3;
+        pose.sx = Math.cos(p * Math.PI * 3); pose.y = Math.sin(p * Math.PI) * hop * 1.3;   // 11.12: полтора оборота — заканчивает лицом к Принцу
         if (Math.random() < .35) burst(footX() + imgW * (Math.random() - .5) * .6, heroT + imgH * (.3 + Math.random() * .6), 2, 40, 'ice');
       }, t, ease);
-      Object.assign(pose, { sx: 1, y: 0 });
-      // такт 7: поклон зрителю
+      Object.assign(pose, { sx: -1, y: 0 });   // 11.12: поклон и подарок — к Принцу (он слева)
+      // такт 7: поклон Принцу
       setPose('bow'); [587.33, 739.99, 880].forEach((f, i) => bell(f, i * .15, .04)); tone(146.83, 1.4, .04);
       await wait(BAR + 400, t);
       // выпрямляется и протягивает копыто
