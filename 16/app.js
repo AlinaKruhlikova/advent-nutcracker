@@ -49,8 +49,8 @@
     const r = stage.getBoundingClientRect();
     W = r.width; H = r.height;
     sc = Math.max(W / IMG_W, H / IMG_H);
-    roomL = (W - IMG_W * sc) * (portrait() ? 0.02 : 0.42);
-    Object.assign(room.style, { left: roomL + 'px', top: '0px', width: IMG_W * sc + 'px', height: IMG_H * sc + 'px' });
+    Object.assign(room.style, { top: '0px', width: IMG_W * sc + 'px', height: IMG_H * sc + 'px' });
+    placeRoom();
     const Hs = Math.min(H, W * 4 / 3);
     goatH = Hs * (portrait() ? 0.36 : 0.44);
     goatW = goatH * 663 / 720;
@@ -61,6 +61,12 @@
     placeGift();
   }
   const imgX = ix => roomL + ix * sc;
+  // 11.12: камера на телефоне. pan 0 — ёлка с игрушкой, 1 — середина зала и камин с часами (на телефоне их сразу не видно)
+  let pan = 0;
+  function placeRoom() {
+    const L0 = (W - IMG_W * sc) * (portrait() ? 0.02 : 0.42), L1 = portrait() ? (W - IMG_W * sc) * 0.97 : L0;
+    roomL = L0 + (L1 - L0) * pan; room.style.left = roomL + 'px';
+  }
   // Каминные часы на картинке комнаты: центр циферблата (1019, 183), диаметр 50
   const MANTEL = { x: () => imgX(1019), y: () => 183 * sc, d: () => 50 * sc };
   function aimClock() {
@@ -74,7 +80,7 @@
   }
   const X = {
     toy: () => imgX(portrait() ? 250 : 330) / W,   // игрушка стоит у ёлки, перед подарками
-    walk: () => portrait() ? 0.6 : 0.52,     // середина комнаты, правее подарков под ёлкой
+    walk: () => portrait() ? 0.36 : 0.52,   // 11.12: на телефоне после поворота камеры — левее, чтобы справа было видно часы и подарок     // середина комнаты, правее подарков под ёлкой
   };
 
   // ── Состояние: только плавные числа, кадр рисуется из них ──
@@ -298,6 +304,7 @@
     stage.classList.remove('open'); stage.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('instant')));
     run++; clearTimeout(idleTimer);
     stage.classList.remove('shown', 'is-night');
+    pan = 0; placeRoom();
     Object.assign(s, { x: X.walk(), y: 0, sc: 1, tilt: 0, head: 0, wag: 0, face: 1, gait: 0, phase: 0, toy: 0, up: 1, bow: 0, reach: 0, alpha: 0, aura: 0 });
     if (ornFly) { ornFly.cancel(); ornFly = null; } ornGlow.classList.remove('on');
     mAng = R0; lastTick = Math.floor(R0 / 6); setHands();
@@ -350,7 +357,7 @@
       // 3. Бьёт полночь: двенадцать ударов, игрушка на ёлке начинает светиться
       const sr = stage.getBoundingClientRect(), or = orn.getBoundingClientRect();
       const oc = { x: or.left - sr.left + or.width / 2, y: or.top - sr.top + or.height * 0.6 };
-      const tg = { x: s.x * W, y: H - floorY - goatH * 0.62 };
+      const tg = { x: s.x * W, y: H - floorY - goatH * 0.62 };   // точка уже для повёрнутой камеры: s.x — доля экрана
       for (let i = 0; i < 12; i++) {
         strike(); if (i < 3) clock.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.03)' }, { transform: 'scale(1)' }], { duration: 300 });   // потом циферблат уже улетает в каминные часы — не дёргаем
         if (i === 3) { clockWrap.classList.remove('in'); clock.blur(); }   // часы не убираем (hidden): скрытие давало в Chrome кадр с огромной картинкой; погасшие часы не ловят нажатия
@@ -360,6 +367,7 @@
 
       // 4. «Фух»: игрушка срывается с ветки искрой, перелетает в середину комнаты — и там стоит живой Щелкунчик
       tone(1568, .5, .03); sparks(oc.x, oc.y, tg.x, tg.y, 18);
+      if (portrait()) tween(1300, k => { pan = k; placeRoom(); }, t).catch(() => {});   // 11.12: камера едет за искрой к камину
       ornFly = orn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: reduce ? 100 : 250, fill: 'forwards' }); ornGlow.classList.remove('on');
       const ball = document.createElement('span'); ball.className = 'flyer'; world.appendChild(ball);
       const mx = (oc.x + tg.x) / 2, my = Math.min(oc.y, tg.y) - H * 0.14;
@@ -455,7 +463,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; { const av = $('fromAva'); av.textContent = ''; av.style.backgroundImage = 'url(../assets/' + (f.initials === 'АК' ? 'alina' : 'head_16') + '.webp)'; } $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('giftHow').textContent = g.how || '';
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
