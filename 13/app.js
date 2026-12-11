@@ -46,15 +46,16 @@
       floorY = H - py(0.865);                                // копыта — на середине паркета
     }
     else stage.querySelector('.backdrop').style.objectPosition = portrait() ? '14% 50%' : '';   // на телефоне видна маленькая ёлка
-    giftH = Hs * (portrait() ? 0.11 : 0.125);                // подарок под маленькой ёлкой — по размеру ёлки, не больше её
+    giftH = Hs * 0.125;               // подарок под маленькой ёлкой — по размеру ёлки, не больше её
     giftW = giftH * (332 / 311);
     gift.style.width = giftW + 'px'; gift.style.height = giftH + 'px';
     placeGift(); placeGlows();
   }
   // Где стоят герои (доля ширины сцены, центр)
   const X = {
-    start: () => variant === 'A' ? (portrait() ? -0.25 : 0.1) : -0.12,   // в А — из-за кулисы
-    goat: () => portrait() ? 0.6 : 0.52,   // на компьютере правее: подарок отодвинут от нарисованной зелёной коробки
+    // на телефоне (11.12) коза выходит из правой кулисы и встаёт справа: не проходит мимо подарка и не закрывает его
+    start: () => variant === 'A' ? (portrait() ? 1.25 : 0.1) : (portrait() ? 1.2 : -0.12),
+    goat: () => portrait() ? 0.74 : 0.52,   // на компьютере правее: подарок отодвинут от нарисованной зелёной коробки
     tree: () => variant === 'A' ? (portrait() ? 0.17 : 0.33) : imgMap ? Math.max(0.1, imgMap(305, 0).x / W) : (portrait() ? 0.14 : 0.29),   // справа от маленькой ёлки, там же, куда подарок прилетает в окне 14
   };
 
@@ -231,6 +232,20 @@
     const g = a.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.08, t + .5); g.gain.exponentialRampToValueAtTime(.0001, t + 1.8);
     src.connect(f).connect(g).connect(a.destination); src.start(t);
   }
+  // Маленький праздничный марш (11.12): звучит, пока коза выходит и кланяется. Своя мелодия в духе «Щелкунчика», синтез — без чужих записей
+  function march() {
+    if (muted) return; audio();
+    const B = .46;   // доля — ~130 ударов в минуту, бодрый шаг
+    const MEL = [[392, 1], [293.66, .5], [392, .5], [493.88, 1], [587.33, 1],
+                 [523.25, .5], [493.88, .5], [440, .5], [493.88, .5], [392, 2],
+                 [659.25, 1], [587.33, .5], [523.25, .5], [493.88, 1], [440, 1],
+                 [392, 1], [493.88, 1], [587.33, 1], [783.99, 2.5]];
+    let at = 0;
+    for (const [f, d] of MEL) { tone(f, d * B * 1.05, .03, 'triangle', at); tone(f * 2, d * B * .6, .008, 'sine', at); at += d * B; }
+    const BASS = [98, 146.83, 98, 146.83, 98, 146.83, 98, 146.83, 130.81, 196, 146.83, 110, 98, 146.83, 98, 98];
+    BASS.forEach((f, i) => { tone(f, B * .8, .05, 'sine', i * B); if (i % 2) [392, 493.88].forEach(c => tone(c, B * .35, .008, 'triangle', i * B)); });
+    [392, 493.88, 587.33].forEach(f => tone(f, 1.4, .016, 'sine', at - 2.5 * B));   // финальный аккорд под последней нотой
+  }
   soundBtn.addEventListener('click', () => {
     muted = !muted; soundBtn.setAttribute('aria-pressed', String(!muted));
     soundBtn.textContent = muted ? 'Звук выкл.' : 'Звук вкл.';
@@ -403,8 +418,8 @@
       // 3. Коза выходит шагом
       stage.classList.add('push');
       spot.style.setProperty('--sx', (X.goat() * 100) + '%'); spot.classList.add('on');
-      bell(523.25, 0.1);
-      if (variant === 'A') s.alpha = 1;                     // в А прячется за кулисой, проявляться не нужно
+      march();
+      if (variant === 'A') s.alpha = 1;                    // в А прячется за кулисой, проявляться не нужно
       await walkTo(X.goat(), 3200, t, variant !== 'A');
       s.alpha = 1;
       await wait(250, t);
@@ -427,8 +442,10 @@
 
       // 6. Коза идёт к ёлке (разворачивается к подарку), встаёт и тянет копытце — готовый рисунок с перетеканием
       const x1 = giftX, dir = Math.sign(x1 - s.x * W) || -1;
-      const reachCenter = (x1 - dir * (giftW * 0.5 + goatW * 0.2)) / W;   // стоит рядом с коробкой, копытце тянется к её краю (не наступает)
+      // стоит рядом с коробкой, копытце — над её краем; и на четырёх копытах передние ноги не заходят на коробку (11.12)
+      const reachCenter = (x1 - dir * (giftW * 0.6 + goatW * (portrait() ? 0.4 : 0.2))) / W;
       await walkTo(reachCenter, 1600, t);
+      if (s.face !== dir) await to({ face: dir }, 420, t);   // 11.12: поворачивается к подарку
       to({ wag: 0 }, 900, t).catch(() => {});
       await to({ head: -6 }, 300, t);
       await to({ reach: 1, head: 0 }, 180, t);
@@ -443,7 +460,8 @@
       [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => bell(f, i * .14, .05));
       await wait(1000, t);
       // 8. Коза опускается на четыре копыта и остаётся у коробки, радостно виляя хвостом
-      await to({ reach: 0, wag: 1 }, 180, t);
+      // на телефоне остаётся стоять над открытым подарком: на четырёх копытах голова закрыла бы коробку (11.12)
+      await to(portrait() ? { wag: 1 } : { reach: 0, wag: 1 }, 180, t);
       await wait(700, t);
       to({ wag: 0 }, 1500, t).catch(() => {});
 
@@ -482,7 +500,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; { const av = $('fromAva'); av.textContent = ''; av.style.backgroundImage = 'url(../assets/' + (f.initials === 'АК' ? 'alina' : 'head_13') + '.webp)'; } $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('giftHow').textContent = g.how || '';
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;

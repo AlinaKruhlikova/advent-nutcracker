@@ -148,7 +148,7 @@ body.v-B .stage { border: 1px solid var(--line); border-radius: 24px; }
   background: radial-gradient(circle, #FFF4D6 0 2px, rgba(255, 228, 160, .9) 3px, rgba(255, 210, 120, 0) 9px); }
 .gift.hidden-under .glint { animation: glint 2.2s ease-in-out infinite; }
 @keyframes glint { 0%, 70%, 100% { opacity: 0; transform: scale(.4); } 80% { opacity: 1; transform: scale(1.3); } }
-.gift.hidden-under img { filter: brightness(.7) drop-shadow(0 4px 3px rgba(0, 0, 0, .35)); }
+.gift.hidden-under img { filter: brightness(.97) drop-shadow(0 4px 3px rgba(0, 0, 0, .35)); }
 
 /* Темнота и свеча */
 .dark { position: absolute; inset: 0; z-index: 11; pointer-events: none; transition: opacity 1.6s var(--ease);
@@ -251,7 +251,7 @@ body.v-B .stage { border: 1px solid var(--line); border-radius: 24px; }
 .gift-by a:hover { color: #F6DA97; }
 .modal-body h3 { margin: var(--s4) 0 var(--s2); font-size: 16px; font-weight: 600; }
 .from { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3); border-radius: 12px; border: 1px solid var(--line); }
-.from-ava { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #1A1210; font-size: 13px; font-weight: 600; }
+.from-ava { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--accent) center / cover no-repeat; }
 .from p { margin: 0; }
 .from-name { font-weight: 600; }
 .from-role { color: var(--muted); font-size: 13px; }
