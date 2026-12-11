@@ -280,8 +280,9 @@
   };
   const D = { k: '', x: 1.3, lift: 0, sx: -1, sxFrom: -1, sxMix: 1, turn: 1, rot: 0, pose: 'main', prev: 'main', mix: 1, alpha: 0, on: false };
   const trail = [];
-  const dreamH = () => portrait() ? Math.min(H * .5, W * 1.05) : H * .64;
-  const dreamFloor = () => H * (portrait() ? .86 : .9);
+  // 11.12: танцоры ниже и чуть крупнее — стоят на паркете перед фонтаном, ближе к зрителю, а не парят на уровне чаши
+  const dreamH = () => (portrait() ? Math.min(H * .5, W * 1.05) : H * .64) * 1.08;
+  const dreamFloor = () => H * (portrait() ? .965 : .965);
   function drawPose(k, p, a, fx, fy, hd, sxv) {
     if (a <= .01) return;
     const im = poseImg(k, p); if (!okImg(im)) return;
@@ -617,7 +618,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; { const av = $('fromAva'); av.textContent = ''; av.style.backgroundImage = 'url(../assets/' + (f.initials === 'АК' ? 'alina' : 'head_21') + '.webp)'; } $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href;
     $('giftHow').textContent = g.how || '';
