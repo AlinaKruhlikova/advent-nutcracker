@@ -66,7 +66,7 @@
     roomT = 0;                                               // верх комнаты у верха сцены: звезда под потолком видна
     Object.assign(room.style, { left: roomL + 'px', top: roomT + 'px', width: rw + 'px', height: rh + 'px' });
     const Hs = Math.min(H, W * 4 / 3);
-    goatH = Hs * (portrait() ? 0.4 : 0.47);
+    goatH = Hs * (portrait() ? 0.36 : 0.47);
     goatW = goatH * 651 / 720;
     goat.style.height = goatH + 'px'; goat.style.width = goatW + 'px';
     floorY = H * 0.085;
@@ -83,8 +83,8 @@
   });
   const X = {
     start: () => 1.14,
-    goat: () => portrait() ? 0.72 : 0.64,
-    giftLand: () => imgX(portrait() ? 330 : 385) / W,
+    goat: () => portrait() ? 0.77 : 0.64,   // 11.12: на телефоне правее — подарок падает между ёлкой и героем, не за него
+    giftLand: () => imgX(portrait() ? 262 : 385) / W,   // 11.12: на телефоне — к подаркам под ёлкой, далеко от героя
   };
 
   // ── Состояние: только плавные числа, кадр рисуется из них ──
@@ -312,7 +312,7 @@
   function reset() {
     stage.classList.remove('open'); stage.classList.add('instant'); requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('instant')));
     run++; timers.forEach(clearTimeout); timers = []; clearTimeout(idleTimer);
-    stage.classList.remove('is-night', 'shown', 'growing');
+    stage.classList.remove('is-night', 'tree-lit', 'shown', 'growing');
     Object.assign(s, { x: X.start(), y: 0, tilt: 0, head: 0, wag: 0, face: -1, gait: 0, phase: 0, bow: 0, reach: 0, alpha: 0, k: GROW_MIN, grow: 0, cam: 0 });
     lit = 0; lights.forEach(l => l.classList.remove('on')); starFlare.classList.remove('on');
     applyGrow(); applyCam();
@@ -383,7 +383,7 @@
 
       // 5. Звезда вспыхивает
       const star = treePt(TREE.baseX, TREE.starY);
-      starFlare.classList.add('on');
+      starFlare.classList.add('on'); stage.classList.add('tree-lit');   // 11.12: свет ёлки на подарки и пол
       burst(star.x, star.y, 22);
       [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bell(f, i * .12, .05));
       s.wag = 1;
@@ -414,8 +414,9 @@
       hideHint(); giftHit.hidden = true;
       tone(880, .4, .04); s.wag = 1;
       const dir = Math.sign(giftX - s.x * W) || -1;
-      const reachCenter = (giftX - dir * (giftW * 0.5 + goatW * 0.22)) / W;   // рядом с коробкой, не на ней
+      const reachCenter = (giftX - dir * (giftW * 0.5 + goatW * (portrait() ? 0.4 : 0.22))) / W;   // 11.12: на телефоне голова не нависает над коробкой   // рядом с коробкой, не на ней
       await walkTo(reachCenter, 1500, t);
+      if (s.face !== dir) await to({ face: dir }, 420, t);   // 11.12: дойдя, поворачивается к подарку — колдует на него, а не от него
       to({ wag: 0 }, 900, t).catch(() => {});
       await to({ head: -6 }, 300, t);
       burst(s.x * W, H - floorY - goatH * 0.55, 12); await to({ reach: 1, head: 0 }, 180, t);
@@ -458,7 +459,7 @@
     const g = DAY.gift, f = DAY.from;
     $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
-    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; $('fromAva').textContent = f.initials; $('fromRole').textContent = f.role;
+    $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; { const av = $('fromAva'); av.textContent = ''; av.style.backgroundImage = 'url(../assets/' + (f.initials === 'АК' ? 'alina' : 'head_14') + '.webp)'; } $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href;   // кнопка действия уже ведёт туда же — вторую не показываем
     $('giftHow').textContent = g.how || '';

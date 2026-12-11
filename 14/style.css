@@ -251,7 +251,7 @@ body.v-B .stage { border: 1px solid var(--line); border-radius: 24px; }
 .gift-by a:hover { color: #F6DA97; }
 .modal-body h3 { margin: var(--s4) 0 var(--s2); font-size: 16px; font-weight: 600; }
 .from { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); padding: var(--s3); border-radius: 12px; border: 1px solid var(--line); }
-.from-ava { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #1A1210; font-size: 13px; font-weight: 600; }
+.from-ava { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--accent) center / cover no-repeat; }
 .from p { margin: 0; }
 .from-name { font-weight: 600; }
 .from-role { color: var(--muted); font-size: 13px; }
@@ -367,6 +367,13 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 /* Подарки под ёлкой — перед ёлкой, ночью темнее */
 .presents { position: absolute; left: 0; top: calc(460 / 766 * 100%); width: calc(280 / 1150 * 100%); height: calc(210 / 766 * 100%); max-width: none; transform-origin: 73.2% 41.9%; will-change: transform; transition: filter 2.2s var(--ease); }
 .stage.is-night .presents { filter: brightness(.42); }
+/* 11.12: ёлка зажглась — её свет падает на подарки и пол, ночь отступает к краям */
+.stage.is-night.tree-lit .night { opacity: .42; }
+.stage.is-night.tree-lit .room-top { opacity: .6; }
+.stage.tree-lit .presents { filter: brightness(1.08) saturate(1.08); }
+.room::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 2s var(--ease); mix-blend-mode: screen;
+  background: radial-gradient(34% 40% at 19% 66%, rgba(255, 190, 105, .34), rgba(255, 170, 90, .12) 55%, rgba(255, 160, 80, 0) 100%); }
+.stage.tree-lit .room::after { opacity: 1; }
 .goat { transition: filter 2.2s var(--ease); }
 .stage.is-night .goat { filter: brightness(.82); }
 
