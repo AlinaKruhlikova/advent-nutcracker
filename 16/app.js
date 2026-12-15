@@ -445,13 +445,17 @@
   }
 
   // ── Данные окна: для окна участницы меняются только они ──
-  // Окно 16 свободно: подарок от Алины (обои). Если окно займёт участница — заменить gift и from.
+  // Окно 16 — подарок Алины (15.12, вместо Анастасии Мироненко): стикеры с козой адвента для всех + разбор страницы ВК первым десяти (перенесён из окна 23).
+  // Когда будет пак в Telegram — вписать link: главной кнопкой станет «Добавить в Telegram», архив уйдёт в ссылку под ней.
+  const STICKERS = { link: 'https://t.me/addstickers/goat_new_year',zip: 'assets/stickers.zip', previews: [1, 2, 3, 4, 5, 6, 7, 8].map(i => `assets/st_0${i}.webp`) };
+  const REVIEW = { cta: { text: 'Написать Алине', href: 'https://vk.ru/club226666043' }, how: 'и пришли слово дня' };
   const DAY = {
     date: 16, word: 'кто',
     gift: {
-      title: 'Подарок дня: обои «Полночь»', lead: 'Щелкунчик проснулся. Ночная гостиная на заставку телефона.', how: 'и поставь на заставку телефона',
-      art: 'assets/wallpaper_thumb.jpg', artAlt: 'Обои: Щелкунчик в ночной гостиной',
-      cta: { text: 'Скачать обои', href: 'assets/wallpaper.jpg', download: 'Обои — Полночь.jpg' },
+      title: 'Подарок дня: стикеры с козой из сказки', lead: '20 стикеров с героями «Щелкунчика» для переписки.', how: '',
+      art: 'assets/wallpaper_thumb.jpg', artAlt: 'Щелкунчик в ночной гостиной',
+      cta: STICKERS.link ? { text: 'Добавить в Telegram', href: STICKERS.link } : { text: 'Скачать стикеры', href: STICKERS.zip, download: 'Стикеры с козой — адвент Щелкунчик.zip' },
+      extra: { title: 'А если у тебя своё дело', text: 'Разберу твою страницу ВК. Первым десяти, кто напишет.', ...REVIEW },
     },
     from: { name: 'Алины Кругликовой', initials: 'АК', role: 'Делаю сайты и оформление ВК', link: 'https://vk.ru/club226666043', linkText: 'Посмотреть мои работы' },
   };
@@ -469,6 +473,13 @@
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
     if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
     else { c.removeAttribute('download'); c.target = '_blank'; c.rel = 'noopener'; }
+    $('giftHow').hidden = !g.how;
+    const grid = $('stickerGrid');
+    grid.innerHTML = STICKERS.previews.map(s => `<img src="${s}" alt="" loading="lazy">`).join(''); grid.hidden = false;
+    $('stZip').hidden = !STICKERS.link; $('stZip').href = STICKERS.zip;
+    const ex = g.extra; $('extraBox').hidden = !ex;
+    if (ex) { $('exTitle').textContent = ex.title; $('exText').textContent = ex.text; $('exCta').textContent = ex.cta.text; $('exCta').href = ex.cta.href; $('exHow').textContent = ex.how; }
+    $('fromLink').hidden = f.link === g.cta.href || (ex && f.link === ex.cta.href);
   }
   // from — прямоугольник подарка: окно с призом вырастает из него
   const card = modal.querySelector('.modal-card');

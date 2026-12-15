@@ -516,3 +516,15 @@ body.v-C .reward, body.v-C .foot { padding-left: var(--s3); padding-right: var(-
 .clock-wrap.glowing { background: radial-gradient(closest-side, rgba(255, 214, 140, .55), rgba(255, 190, 90, .12) 60%, rgba(10, 6, 8, .2)); }
 .clock-wrap.glowing .clock { box-shadow: 0 0 30px 10px rgba(255, 206, 120, .55), 0 8px 18px rgba(0, 0, 0, .45); }
 .gift-fly { position: absolute; left: 0; top: 0; z-index: 10; height: auto; max-width: none; pointer-events: none; filter: drop-shadow(0 0 10px rgba(255, 210, 130, .8)); }
+
+/* попап: стикеры и второй подарок (15.12, как в окне 23) */
+.extra { margin-top: var(--s4); padding: var(--s3); border-radius: 12px; border: 1px solid var(--line); }
+.extra p { margin: 0; }
+.extra-title { font-weight: 600; }
+.extra-text { color: var(--muted); margin-top: var(--s1) !important; }
+.extra .btn { display: flex; width: fit-content; margin-top: var(--s3); text-decoration: none; }
+.extra .how { margin-top: var(--s2) !important; }
+.btn-line { background: none; color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.stickers { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); margin-top: var(--s3); }
+.stickers img { width: 100%; height: auto; display: block; }
+.st-zip { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--s1); text-decoration: none; }

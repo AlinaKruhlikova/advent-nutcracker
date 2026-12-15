@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -7,7 +7,7 @@
 <meta name="description" content="Сказочный адвент: 12 окон с 13 по 24 декабря. Каждый день новое действие и подарок.">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="preload" as="image" href="assets/room.webp">
-<link rel="stylesheet" href="style.css?v=1112">
+<link rel="stylesheet" href="style.css?v=1215">
 </head>
 <body class="v-D">
 
@@ -135,11 +135,21 @@
         <h2 id="giftTitle"></h2>
         <p class="gift-by">Подарок от&nbsp;<a id="giftBy" href="https://vk.ru/club226666043" target="_blank" rel="noopener">Алины Кругликовой</a></p>
         <p class="modal-lead" id="giftLead"></p>
+        <div class="stickers" id="stickerGrid" hidden></div>
 
         <div class="modal-actions">
           <a class="btn" id="giftCta" href="#"></a>
         </div>
         <p class="how" id="giftHow"></p>
+        <a class="text-btn st-zip" id="stZip" href="#" download="Стикеры с козой — адвент Щелкунчик.zip" hidden>Нет Telegram? Скачать картинками</a>
+
+        <!-- Второй подарок: разбор страницы ВК первым десяти (перенесён из окна 23, 15.12) -->
+        <div class="extra" id="extraBox" hidden>
+          <p class="extra-title" id="exTitle"></p>
+          <p class="extra-text" id="exText"></p>
+          <a class="btn btn-line" id="exCta" href="#" target="_blank" rel="noopener"></a>
+          <p class="how" id="exHow"></p>
+        </div>
 
         <div class="day-word">
           <p class="dw-label">Слово дня</p>
@@ -175,6 +185,6 @@
   </footer>
 </div>
 
-<script src="app.js?v=1112"></script>
+<script src="app.js?v=1215"></script>
 </body>
 </html>
