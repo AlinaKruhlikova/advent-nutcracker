@@ -13,6 +13,6 @@ const WINDOWS = [
   { d: 20, wd: 'вс', shape: 'arch',  title: 'Путь в страну сладостей', riddle: 'Река, по которой плывут облизываясь', pos: '40% 50%', who: 'студии «Нет волос и точка»', what: 'эстетика лица и тела', link: 'https://vk.ru/netvolositochka' },
   { d: 21, wd: 'пн', shape: 'round', title: 'Шоколад, кофе, чай',      riddle: 'Три чашки, три танца',                         pos: '42% 40%', who: 'Лины',              what: 'домашние полуфабрикаты', link: 'https://vk.ru/lina_vkusno' },
   { d: 22, wd: 'вт', shape: 'arch',  title: 'Вальс цветов',            riddle: 'Самый душистый танец бала',                    pos: '48% 40%', who: 'Марии Махининой',   what: 'семейный фотограф',     link: 'https://vk.ru/marymakhininaph' },
-  { d: 23, wd: 'ср', shape: 'rect',  title: 'Па-де-де',                riddle: 'Двое, и весь зал замирает',              pos: '50% 45%', who: 'Алины Кругликовой', what: 'сайты и оформление ВК', link: 'https://vk.ru/club226666043' },
+  { d: 23, wd: 'ср', shape: 'rect',  title: 'Па-де-де',                riddle: 'Двое, и весь зал замирает',              pos: '50% 45%', who: 'Анны', what: 'косметолог', link: 'https://vk.ru/club244241509' },  // 16.12: окно Анны-косметолога
   { d: 24, wd: 'чт', shape: 'arch',  title: 'Фея Драже',               riddle: 'Последняя гостья звенит, как колокольчик',     pos: '45% 40%', who: 'Ирины Лелис',       what: 'бьюти-мастер',          link: 'https://vk.ru/club207079017' },
 ];
