@@ -611,21 +611,16 @@
   // const STICKERS = { link: 'https://t.me/addstickers/…', zip: 'assets/stickers.zip', previews: [1, 2, 3, 4, 5, 6, 7, 8].map(i => `assets/st_0${i}.webp`) };
   const STICKERS = null;
   const REVIEW = { cta: { text: 'Написать Алине', href: 'https://vk.ru/club226666043' }, how: 'и пришли слово дня' };
+  // 16.12: окно Анны, косметолога (vk.ru/club244241509): скидка 1 000 ₽ на комбинированную чистку с пилингом. До 31.01.2027 (Анна, 16.12).
   const DAY = {
     date: 23, word: 'новогоднюю',
-    gift: STICKERS ? {
-      title: 'Подарок дня: стикеры с козой из сказки', lead: '20 стикеров с героями «Щелкунчика» — для переписки в Telegram.', how: '',
+    gift: {
+      title: 'Подарок дня: скидка 1\u00a0000\u00a0₽ на чистку лица', lead: 'На комбинированную чистку с\u00a0пилингом. До\u00a031\u00a0января 2027.', how: 'и пришли ей слово дня',
       art: 'assets/gift_art.jpg', artAlt: 'Принц и Мари кланяются после па-де-де',
-      cta: { text: 'Добавить стикеры', href: STICKERS.link },
-      extra: { title: 'А если у тебя своё дело', text: 'Разберу твою страницу ВК — первым десяти, кто напишет.', ...REVIEW },
-    } : {
-      title: 'Подарок дня: разбор твоей страницы ВК', lead: 'Первым десяти, кто напишет.', how: REVIEW.how,
-      art: 'assets/gift_art.jpg', artAlt: 'Принц и Мари кланяются после па-де-де',
-      cta: REVIEW.cta,
+      cta: { text: 'Написать Анне', href: 'https://vk.ru/club244241509' },
     },
-    from: { name: 'Алины Кругликовой', initials: 'АК', role: 'Делаю сайты и оформление ВК', link: 'https://vk.ru/club226666043', linkText: 'Посмотреть мои работы' },
+    from: { name: 'Анны', initials: 'А', role: 'Косметолог в Мурманске', link: 'https://vk.ru/club244241509', linkText: 'Сообщество Анны ВК' },
   };
-
   // ── Попап подарка ──
   const modal = $('giftModal'), card = modal.querySelector('.modal-card');
   let lastFocus = null;
