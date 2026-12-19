@@ -783,13 +783,24 @@
   }
 
   // ── Данные окна: для окна участницы меняются только они ──
-  // Окно 20 свободно: подарок от Алины (обои). Если окно займёт участница — заменить gift и from.
+  // Окно 20: подарок Алины — фон страны сладостей + пять промптов для нейросети (19.12).
+  const STYLE = 'Стиль второго фото: тёплая сказочная иллюстрация, как старинная книжная гравюра, тонкие линии, мягкая штриховка, розово-золотая палитра.';
   const DAY = {
     date: 20, word: 'свет',
     gift: {
-      title: 'Подарок дня: обои «Путь в страну сладостей»', lead: 'Принц приплыл в страну сладостей на сахарном кораблике. Обои на заставку телефона.', how: 'и поставь на заставку телефона',
-      art: 'assets/wallpaper_thumb.jpg', artAlt: 'Обои: коза-Принц у ореховой лодочки перед замком страны сладостей',
-      cta: { text: 'Скачать обои', href: 'assets/wallpaper.jpg', download: 'Обои — Путь в страну сладостей.jpg' },
+      title: 'Подарок дня: попади в страну сладостей',
+      lead: 'Скачай фон дворца и загрузи его в нейросеть вместе со своим фото. Потом скопируй промпт: ты, ребёнок или питомец окажетесь в сказке.',
+      how: 'В Алисе AI открой режим «Студия», в обычном чате не получится. Подойдут и Nano Banana, ChatGPT.',
+      art: 'assets/sweets_bg_t.jpg', artAlt: 'Пустой зал дворца в стране сладостей',
+      cta: { text: 'Скачать фон', href: 'assets/sweets_bg.jpg', download: 'Страна сладостей — фон.jpg' },
+      prompts: [
+        { name: 'Я в стране сладостей', text: 'Помести человека с первого фото во дворец сладостей со второго фото. Сохрани его лицо, причёску и черты точно как на фото. Он стоит в центре зала, в нарядном костюме из сказки «Щелкунчик», вокруг тёплый свет из окон дворца, кружится сахарная пудра. ' + STYLE + ' Вертикальный кадр 9:16.' },
+        { name: 'Ребёнок плывёт на кораблике', text: 'Помести ребёнка с первого фото в страну сладостей со второго фото. Сохрани лицо ребёнка точно как на фото. Он сидит в маленькой сахарной лодочке с вафельным парусом и плывёт по розовой лимонадной реке к дворцу, держит леденец на палочке и улыбается. ' + STYLE + ' Вертикальный кадр 9:16.' },
+        { name: 'Питомец — принц дворца', text: 'Помести питомца с первого фото во дворец сладостей со второго фото. Сохрани породу, окрас и мордочку точно как на фото. Питомец сидит на бархатной подушке на ступенях дворца, на нём маленькая золотая корона и синий бархатный камзол, рядом башня из макарон. ' + STYLE + ' Вертикальный кадр 9:16.' },
+        { name: 'Семейный портрет у дворца', text: 'Помести всех людей с первого фото в страну сладостей со второго фото. Сохрани лицо каждого точно как на фото, никого не добавляй и не убирай. Они стоят вместе на мраморном полу перед дворцом, как на парадном портрете, в нарядной одежде из сказки «Щелкунчик», над дворцом салют из конфетти. ' + STYLE + ' Вертикальный кадр 4:5.' },
+        { name: 'Новогодняя открытка', text: 'Сделай новогоднюю открытку: человек с первого фото выглядывает из-за огромного леденца на фоне дворца сладостей со второго фото. Сохрани лицо точно как на фото. Вокруг падает снег из сахарной пудры, в руках чашка какао с зефиром. Внизу оставь пустое место для подписи. ' + STYLE + ' Вертикальный кадр 9:16.' },
+      ],
+      tip: 'Вышло непохоже? Возьми фото, где лицо крупно и при дневном свете, и допиши в конце: «Лицо не меняй, возьми его с первого фото без изменений».',
     },
     from: { name: 'Алины Кругликовой', initials: 'АК', role: 'Делаю сайты и оформление ВК', link: 'https://vk.ru/club226666043', linkText: 'Посмотреть мои работы' },
   };
@@ -797,17 +808,46 @@
   // ── Попап подарка ──
   const modal = $('giftModal'), card = modal.querySelector('.modal-card');
   let lastFocus = null;
+  // короткие предлоги и союзы не висят в конце строки
+  const nb = s => (s || '').replace(/(^|[\s«(])([а-яёА-ЯЁ]{1,2})\s/g, '$1$2 ').replace(/(^|[\s«(])([а-яёА-ЯЁ]{1,2})\s/g, '$1$2 ');
   function fillGift() {
     const g = DAY.gift, f = DAY.from;
-    $('giftTitle').textContent = g.title; $('giftLead').textContent = g.lead;
+    $('giftTitle').textContent = nb(g.title); $('giftLead').textContent = nb(g.lead);
     $('giftArt').src = g.art; $('giftArt').alt = g.artAlt;
     $('fromName').textContent = f.name; $('giftBy').textContent = f.name; $('giftBy').href = f.link; { const av = $('fromAva'); av.textContent = ''; av.style.backgroundImage = 'url(../assets/' + (f.initials === 'АК' ? 'alina' : 'head_20') + '.webp)'; } $('fromRole').textContent = f.role;
     $('fromLink').href = f.link; $('fromLinkText').textContent = f.linkText;
     $('fromLink').hidden = f.link === g.cta.href;
-    $('giftHow').textContent = g.how || '';
+    $('giftHow').textContent = nb(g.how);
     const c = $('giftCta'); c.textContent = g.cta.text; c.href = g.cta.href;
     if (g.cta.download) { c.setAttribute('download', g.cta.download); c.removeAttribute('target'); }
     else { c.removeAttribute('download'); c.target = '_blank'; c.rel = 'noopener'; }
+    renderPrompts(g);
+  }
+  // промпты: строка «название — Скопировать», текст копируется целиком
+  async function copyText(s) {
+    try { await navigator.clipboard.writeText(s); return true; } catch {}
+    const ta = document.createElement('textarea'); ta.value = s; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, s.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); return ok;
+  }
+  function renderPrompts(g) {
+    const box = $('giftPrompts'), list = $('promptList');
+    if (!g.prompts) { box.hidden = true; return; }
+    box.hidden = false; $('promptTip').textContent = nb(g.tip);
+    if (list.childElementCount) return;
+    g.prompts.forEach((p, i) => {
+      const li = document.createElement('li'); li.className = 'prompt';
+      const name = document.createElement('span'); name.className = 'prompt-name'; name.textContent = nb(`${i + 1}. ${p.name}`);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'text-btn prompt-copy'; b.textContent = 'Скопировать';
+      b.setAttribute('aria-label', `Скопировать промпт «${p.name}»`);
+      b.addEventListener('click', async () => {
+        const ok = await copyText(p.text);
+        list.querySelectorAll('.prompt-copy').forEach(x => { x.textContent = 'Скопировать'; x.classList.remove('done'); });
+        b.textContent = ok ? 'Скопировано ✓' : 'Не вышло'; b.classList.toggle('done', ok);
+        if (ok) tone(880, .12, .03, 'triangle');
+      });
+      li.append(name, b); list.append(li);
+    });
   }
   // from — прямоугольник коробки: окно вырастает из неё
   function openGift(from) {

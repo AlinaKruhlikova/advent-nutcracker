@@ -265,6 +265,12 @@ body.v-B .stage { border: 1px solid var(--line); border-radius: 24px; }
 .text-btn { background: none; border: 0; padding: var(--s2) 0; min-height: 44px; color: var(--accent); font-weight: 600; cursor: pointer; }
 .text-btn:hover { text-decoration: underline; }
 .note { margin: var(--s2) 0 0 !important; font-size: 13px; }
+/* окно 20: промпты в подарок */
+.prompt-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.prompt { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s1) 0; border-bottom: 1px solid var(--line); }
+.prompt-name { font-weight: 600; }
+.prompt-copy { flex: none; white-space: nowrap; }
+.prompt-copy.done { color: #E9C77A; }
 .word-actions { display: flex; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s2); }
 @media (max-width: 560px) {
   .modal-card { grid-template-columns: 1fr; }
